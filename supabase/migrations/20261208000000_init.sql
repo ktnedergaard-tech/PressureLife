@@ -1,18 +1,16 @@
--- PressureLife AI – initial skema
+-- PressureLife v2 – grundskema. Identisk med migrationen "pressurelife_v2_init" anvendt i Supabase-projektet.
 -- Alle tabeller med sundhedsdata har Row Level Security: en bruger kan kun se og ændre egne rækker.
 -- Data krypteres "at rest" af Supabase (AES-256) og "in transit" via TLS.
--- Integrations-tokens ligger i en separat tabel, som klienten slet ikke har adgang til.
+-- integration_tokens, oauth_states, reminder_log og audit_log har RLS uden policies = kun service-role (server-side).
 
 create extension if not exists pgcrypto;
 
--- Hjælpefunktion til updated_at
-create or replace function public.set_updated_at() returns trigger language plpgsql as $$
+create or replace function public.set_updated_at() returns trigger language plpgsql set search_path = '' as $$
 begin new.updated_at = now(); return new; end $$;
 
--- PROFIL --------------------------------------------------------------------
 create table public.profiles (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null unique references auth.users(id) on delete cascade,
+  user_id uuid not null unique default auth.uid() references auth.users(id) on delete cascade,
   display_name text,
   birth_year int check (birth_year between 1900 and 2100),
   sex text check (sex in ('male','female','other')),
@@ -31,6 +29,7 @@ create table public.profiles (
   target_dia int,
   doctor_target boolean not null default false,
   limitations text,
+  doctor_name text,
   step_goal int default 8000,
   reminder_times text[] not null default '{07:30,21:00}',
   onboarded_at timestamptz,
@@ -39,7 +38,6 @@ create table public.profiles (
 );
 create trigger profiles_updated before update on public.profiles for each row execute function public.set_updated_at();
 
--- BLODTRYK -------------------------------------------------------------------
 create table public.bp_readings (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
@@ -58,10 +56,8 @@ create table public.bp_readings (
   created_at timestamptz not null default now()
 );
 create index on public.bp_readings (user_id, measured_at desc);
--- Forhindrer dubletter ved import fra integrationer
 create unique index bp_readings_source_time on public.bp_readings (user_id, source, measured_at);
 
--- GENERISKE SUNDHEDSDATA (manuelle + importerede) -----------------------------
 create table public.health_metrics (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
@@ -75,7 +71,6 @@ create table public.health_metrics (
 );
 create index on public.health_metrics (user_id, date desc);
 
--- MEDICIN --------------------------------------------------------------------
 create table public.medications (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
@@ -89,6 +84,7 @@ create table public.medications (
   is_demo boolean not null default false,
   created_at timestamptz not null default now()
 );
+create index on public.medications (user_id);
 
 create table public.medication_logs (
   id uuid primary key default gen_random_uuid(),
@@ -100,6 +96,7 @@ create table public.medication_logs (
   is_demo boolean not null default false,
   unique (medication_id, scheduled_for)
 );
+create index on public.medication_logs (user_id);
 
 create table public.side_effects (
   id uuid primary key default gen_random_uuid(),
@@ -110,8 +107,9 @@ create table public.side_effects (
   severity int not null check (severity between 1 and 3),
   is_demo boolean not null default false
 );
+create index on public.side_effects (user_id);
+create index on public.side_effects (medication_id);
 
--- KOST -----------------------------------------------------------------------
 create table public.meals (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
@@ -131,8 +129,8 @@ create table public.meals (
   is_demo boolean not null default false,
   created_at timestamptz not null default now()
 );
+create index on public.meals (user_id, eaten_at desc);
 
--- MÅL ------------------------------------------------------------------------
 create table public.goals (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
@@ -146,8 +144,8 @@ create table public.goals (
   is_demo boolean not null default false,
   created_at timestamptz not null default now()
 );
+create index on public.goals (user_id);
 
--- AI ------------------------------------------------------------------------
 create table public.chat_messages (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
@@ -178,7 +176,6 @@ create table public.weekly_reports (
   unique (user_id, week_start)
 );
 
--- SAMTYKKE (GDPR art. 9 – udtrykkeligt samtykke til helbredsdata) ---------
 create table public.consents (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
@@ -189,7 +186,6 @@ create table public.consents (
   unique (user_id, kind)
 );
 
--- INTEGRATIONER -------------------------------------------------------------
 create table public.integration_connections (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -201,7 +197,6 @@ create table public.integration_connections (
   unique (user_id, provider)
 );
 
--- Tokens: INGEN klientadgang (kun service role i Edge Functions)
 create table public.integration_tokens (
   user_id uuid not null references auth.users(id) on delete cascade,
   provider text not null,
@@ -221,8 +216,8 @@ create table public.oauth_states (
   redirect_to text not null,
   created_at timestamptz not null default now()
 );
+create index on public.oauth_states (user_id);
 
--- PUSH-NOTIFIKATIONER ----------------------------------------------------------
 create table public.push_subscriptions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
@@ -232,6 +227,7 @@ create table public.push_subscriptions (
   tz_offset_min int not null default 60,
   created_at timestamptz not null default now()
 );
+create index on public.push_subscriptions (user_id);
 
 create table public.reminder_log (
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -240,7 +236,6 @@ create table public.reminder_log (
   primary key (user_id, key)
 );
 
--- AUDIT (dataudtræk/sletning) ------------------------------------------------
 create table public.audit_log (
   id bigserial primary key,
   user_id uuid,
@@ -248,7 +243,6 @@ create table public.audit_log (
   created_at timestamptz not null default now()
 );
 
--- ROW LEVEL SECURITY ---------------------------------------------------------
 do $$
 declare t text;
 begin
@@ -256,36 +250,32 @@ begin
                            'meals','goals','chat_messages','daily_plans','weekly_reports','consents','push_subscriptions']
   loop
     execute format('alter table public.%I enable row level security', t);
-    execute format('create policy "own_select" on public.%I for select using (auth.uid() = user_id)', t);
-    execute format('create policy "own_insert" on public.%I for insert with check (auth.uid() = user_id)', t);
-    execute format('create policy "own_update" on public.%I for update using (auth.uid() = user_id) with check (auth.uid() = user_id)', t);
-    execute format('create policy "own_delete" on public.%I for delete using (auth.uid() = user_id)', t);
+    execute format('create policy "own_select" on public.%I for select to authenticated using ((select auth.uid()) = user_id)', t);
+    execute format('create policy "own_insert" on public.%I for insert to authenticated with check ((select auth.uid()) = user_id)', t);
+    execute format('create policy "own_update" on public.%I for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id)', t);
+    execute format('create policy "own_delete" on public.%I for delete to authenticated using ((select auth.uid()) = user_id)', t);
   end loop;
 end $$;
 
--- Klienten må læse og afbryde egne forbindelser, men ikke oprette dem (sker via OAuth-callback)
 alter table public.integration_connections enable row level security;
-create policy "own_select" on public.integration_connections for select using (auth.uid() = user_id);
-create policy "own_delete" on public.integration_connections for delete using (auth.uid() = user_id);
+create policy "own_select" on public.integration_connections for select to authenticated using ((select auth.uid()) = user_id);
+create policy "own_delete" on public.integration_connections for delete to authenticated using ((select auth.uid()) = user_id);
 
-alter table public.integration_tokens enable row level security;  -- ingen policies = ingen klientadgang
+alter table public.integration_tokens enable row level security;
 alter table public.oauth_states enable row level security;
 alter table public.reminder_log enable row level security;
 alter table public.audit_log enable row level security;
 
--- profiles.user_id default
-alter table public.profiles alter column user_id set default auth.uid();
-
--- Sletning af konto (GDPR art. 17): sletter auth-brugeren; alle data følger med via ON DELETE CASCADE.
+-- GDPR: brugeren kan slette sin egen konto (alle data slettes via ON DELETE CASCADE).
 create or replace function public.delete_my_account() returns void
-language plpgsql security definer set search_path = public, auth as $$
+language plpgsql security definer set search_path = '' as $$
 declare uid uuid := auth.uid();
 begin
   if uid is null then raise exception 'not authenticated'; end if;
   insert into public.audit_log(user_id, action) values (uid, 'account_deleted');
   delete from auth.users where id = uid;
 end $$;
-revoke all on function public.delete_my_account() from public;
+revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
 
 -- Opbevaring af måltidsbilleder er ikke nødvendig: billeder analyseres og kasseres (dataminimering).

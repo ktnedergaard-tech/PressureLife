@@ -25,6 +25,7 @@ Uden Supabase-konfiguration kører appen i **lokal tilstand** (data i browseren,
    - Integrationer (valgfrit): `WITHINGS_CLIENT_ID/SECRET`, `OURA_CLIENT_ID/SECRET`, `WHOOP_CLIENT_ID/SECRET` (redirect-URI: `https://<projekt>.supabase.co/functions/v1/integrations-oauth`).
    - Push: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `CRON_SECRET` (+ `VITE_VAPID_PUBLIC_KEY` i `.env`). Generér nøgler med `npx web-push generate-vapid-keys`. Aktivér pg_cron-jobbet i bunden af migrationen.
 5. Deploy functions: `supabase functions deploy`
+   Projektet er `vxpumefiuuskozjenirk`: `supabase link --project-ref vxpumefiuuskozjenirk` og derefter `supabase functions deploy` deployer repoets kode (den kanoniske version).
 6. Byg og host: `npm run build` → `dist/` (Vercel, Netlify, Cloudflare Pages m.fl.).
 
 ## Arkitektur
