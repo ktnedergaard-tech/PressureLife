@@ -23,6 +23,6 @@ export const requestWeeklyReport = (weekStart: string, lang: string) => invoke<i
 
 export interface ProviderStatus { id: string; availability: 'oauth' | 'native_required' | 'partner_required' | 'unavailable'; dataTypes: string[]; note: string | null; configured: boolean }
 export const integrationStatus = () => invoke<ProviderStatus[]>('integrations-oauth', { action: 'status' });
-export const startIntegration = (provider: string) => invoke<{ url: string }>('integrations-oauth', { action: 'start', provider, redirect_to: `${location.origin}/integrations` });
+export const startIntegration = (provider: string) => invoke<{ url: string }>('integrations-oauth', { action: 'start', provider, redirect_to: `${location.origin}${import.meta.env.BASE_URL}integrations` });
 export const disconnectIntegration = (provider: string) => invoke<{ ok: boolean }>('integrations-oauth', { action: 'disconnect', provider });
 export const syncIntegration = (provider: string) => invoke<{ ok: boolean; metrics: number; readings: number }>('integrations-sync', { provider });

@@ -34,7 +34,7 @@ export async function enableNotifications(): Promise<'granted' | 'denied' | 'uns
 
 async function show(title: string, body: string, url: string) {
   const reg = await navigator.serviceWorker?.getRegistration();
-  if (reg) reg.showNotification(title, { body, icon: '/icon-192.png', badge: '/icon-192.png', data: { url }, tag: url + body });
+  if (reg) reg.showNotification(title, { body, icon: `${import.meta.env.BASE_URL}icon-192.png`, badge: `${import.meta.env.BASE_URL}icon-192.png`, data: { url }, tag: url + body });
   else new Notification(title, { body });
 }
 

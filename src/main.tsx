@@ -15,7 +15,7 @@ createRoot(document.getElementById('root')!).render(
     <ThemeProvider>
       <I18nProvider>
         <QueryClientProvider client={qc}>
-          <BrowserRouter>
+          <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
             <AuthProvider>
               <App />
             </AuthProvider>

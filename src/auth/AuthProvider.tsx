@@ -40,7 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithGoogle: async () => {
         if (!supabase) throw new Error('backend_not_configured');
         localStorage.removeItem('pl.mode');
-        const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
+        const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + import.meta.env.BASE_URL } });
         if (error) throw error;
       },
       useLocalMode: () => { localStorage.setItem('pl.mode', 'local'); setLocal(true); qc.clear(); },
