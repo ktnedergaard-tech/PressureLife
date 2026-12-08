@@ -11,7 +11,7 @@ async function invoke<T>(fn: string, body: Record<string, unknown>): Promise<T> 
 
 const tz = () => -new Date().getTimezoneOffset();
 
-export interface OcrResult { systolic: number | null; diastolic: number | null; pulse: number | null; measured_at: string | null; confidence: number; notes: string }
+export interface OcrResult { systolic: number | null; diastolic: number | null; pulse: number | null; display_datetime: import('@shared/displayDate').DisplayDateTime | null; brand: string | null; confidence: number; notes: string }
 export const readBPImage = (image: string) => invoke<OcrResult>('bp-ocr', { image });
 
 export interface MealResult { title: string; items: import('@shared/types').MealItem[]; scale_reference: string; confidence: number; bp_friendly_score: number; notes: string }

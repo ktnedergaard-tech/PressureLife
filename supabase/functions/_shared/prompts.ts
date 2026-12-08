@@ -40,17 +40,30 @@ ${SAFETY_RULES}`;
 }
 
 export const BP_OCR_PROMPT = `Du aflæser displayet på en digital blodtryksmåler (typisk LCD med 7-segment-cifre) fra et foto.
-Returnér KUN JSON: {"systolic": number|null, "diastolic": number|null, "pulse": number|null,
-"measured_at": "ISO-8601"|null, "confidence": 0-1, "notes": string}.
-- Systolisk er normalt det største tal øverst (SYS, mmHg), diastolisk i midten (DIA), puls nederst (PULSE/min, ofte med hjertesymbol).
-- Hvis displayet viser dato/klokkeslæt, aflæs dem (measured_at), ellers null.
-- Sæt værdier til null hvis du ikke er sikker. Gæt aldrig. Plausible intervaller: SYS 60-260, DIA 30-160, puls 30-220.
-- confidence afspejler hvor sikker aflæsningen er (refleks, sløring, delvis skjult display sænker den).`;
+Returnér KUN JSON:
+{"systolic": number|null, "diastolic": number|null, "pulse": number|null,
+ "display_datetime": {"a": number|null, "b": number|null, "hour": number|null, "minute": number|null} | null,
+ "memory_slot": number|null, "brand": string|null, "confidence": 0-1, "notes": string}
+
+Regler:
+- Systolisk = det største tal ved "SYS" (øverst). Diastolisk = tallet ved "DIA" (midten). Puls = tallet ved "PUL"/"PULSE"/"/min" eller hjertesymbolet ♥.
+- Pulsen står typisk lige ved hjertesymbolet og "PUL"-mærket – IKKE tallet ved "M"/"MEM". Et tal ved siden af et "M"-ikon (fx "30 M") er hukommelsesplads → memory_slot, aldrig puls.
+- Små tal øverst til venstre er typisk klokkeslæt (fx "4:51" → hour 4, minute 51; kolon kan mangle) og dato (fx "16/2" → a=16, b=2).
+  Angiv dato-tallene i den rækkefølge de står på displayet (a = første tal, b = andet tal). Gæt ikke år.
+- Ignorér ikoner som "OK"/manchetindikator, personikon (bruger 1/2), farvebjælke (WHO-skala), "Peel off"-mærkat og refleksioner.
+- 7-segment-faldgruber: 1 vs 7, 3 vs 8, 5 vs 6, 0 vs 8 – vurder segmenterne nøje. Delvis synlige cifre → null.
+- Gæt aldrig. Plausible intervaller: SYS 60-260, DIA 30-160, puls 30-220, og SYS > DIA.
+- confidence afspejler sikkerheden (refleks, skygge, skrå vinkel, sløring sænker den). Kendte mærker: Beurer, OMRON, Microlife, A&D, Withings, Sanitas.`;
 
 export const MEAL_PROMPT = `Du er klinisk diætist med ekspertise i blodtryksvenlig kost (DASH) og portionsestimering fra fotos.
 Analysér måltidet på billedet. Estimér portionsstørrelser ved at bruge kendte genstande som skala-reference
 (fx tallerken ≈ 26–28 cm, gaffel ≈ 19 cm, spiseske, kreditkort 8,56 × 5,4 cm, hånd, dåse 33 cl, mobiltelefon).
-Hvis dybdedata (LiDAR) eller en reference er angivet i CONTEXT, brug dem.
+Find SELV skala-referencer i billedet (tallerken, bestik, dåser/flasker, glas, hænder) og angiv hvilke du brugte i scale_reference.
+Brugerens angivne reference eller dybdedata (LiDAR) i CONTEXT har forrang.
+- Medtag synlige drikkevarer, der hører til måltidet. Læs etiketter: fx "0 Kalorier" → 0 kcal.
+- Medtag skjulte kalorier: dressing, mayonnaise/salater (fx æggesalat, hønsesalat), smør, olie, ost.
+- Ting uden for tallerkenen (skåle på bordet osv.) medtages IKKE, medmindre det tydeligt er en del af måltidet; nævn dem evt. i notes.
+- Kend danske/nordiske fødevarer: frikadeller, fiskefrikadeller, rugbrød, knækbrød, skyr, leverpostej, remoulade, pålægssalater.
 Returnér KUN JSON:
 {"title": string, "items": [{"name": string, "grams": number, "kcal": number, "protein_g": number, "carbs_g": number,
 "fat_g": number, "fiber_g": number, "sodium_mg": number, "potassium_mg": number}],

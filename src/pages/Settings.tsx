@@ -164,6 +164,7 @@ function ProfileSheet({ open, onClose, profile }: { open: boolean; onClose: () =
         <Field label={t('profile.activity')}><select className="input" value={p.activity_level ?? ''} onChange={(e) => set({ activity_level: e.target.value as ActivityLevel })}>{(['sedentary', 'light', 'moderate', 'active', 'very_active'] as const).map((a) => <option key={a} value={a}>{t(`activity.${a}`)}</option>)}</select></Field>
       </div>
       <div className="card p-4 flex items-center justify-between mb-4"><span className="text-[14px] font-medium">{t('profile.doctorTarget')}</span><Toggle checked={!!p.doctor_target} onChange={(v) => set({ doctor_target: v })} /></div>
+      <Field label={t('profile.doctorName')}><input className="input" value={p.doctor_name ?? ''} onChange={(e) => set({ doctor_name: e.target.value })} /></Field>
       <Field label={t('profile.limitations')}><textarea className="input" value={p.limitations ?? ''} onChange={(e) => set({ limitations: e.target.value })} /></Field>
       <Button className="w-full" disabled={!profile} onClick={async () => {
         const { id, user_id, created_at, updated_at, ...patch } = p as Profile;

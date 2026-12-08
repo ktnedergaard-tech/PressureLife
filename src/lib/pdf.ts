@@ -5,17 +5,25 @@ import autoTable from 'jspdf-autotable';
 import type { WeeklyReportData } from '@shared/report';
 import type { Profile, Medication } from '@shared/types';
 import { classifyBP } from '@shared/bp';
+import type { BPReading } from '@shared/types';
+import { drawHomeSheet } from './homeSheet';
 
 type T = (k: string, p?: Record<string, string | number>) => string;
 const clean = (s: string) => s.replace(/≥/g, '>=').replace(/≤/g, '<=').replace(/[–—]/g, '-').replace(/[^\x00-\xFF]/g, '');
 
-export function buildReportPdf(r: WeeklyReportData, opts: { t: T; locale: string; profile: Profile | null; name: string | null; meds: Medication[]; summary: string | null; insightsText: string[] }) {
+export function buildReportPdf(r: WeeklyReportData, opts: { t: T; locale: string; profile: Profile | null; name: string | null; meds: Medication[]; summary: string | null; insightsText: string[]; sheet?: { readings: BPReading[]; weight: number | null } }) {
   const { t, locale } = opts;
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   const W = doc.internal.pageSize.getWidth();
   const M = 16;
   const d = (k: string, o: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }) => new Intl.DateTimeFormat(locale, o).format(new Date(k.length === 10 ? k + 'T12:00:00' : k));
   let y = 0;
+
+  // Side 1: 3-dages måleskema (lægens skema)
+  if (opts.sheet) {
+    drawHomeSheet(doc, opts.sheet.readings, { t, locale, profile: opts.profile, name: opts.name, weight: opts.sheet.weight });
+    doc.addPage();
+  }
 
   // Header
   doc.setFillColor(88, 86, 214); doc.rect(0, 0, W, 30, 'F');
@@ -110,4 +118,10 @@ export async function shareOrDownload(doc: jsPDF, filename: string) {
     try { await navigator.share({ files: [file], title: filename }); return; } catch (e) { if ((e as Error).name === 'AbortError') return; }
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+}
+
+export function buildHomeSheetPdf(readings: BPReading[], o: { t: T; locale: string; profile: Profile | null; name: string | null; weight: number | null }) {
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  drawHomeSheet(doc, readings, o);
+  return doc;
 }

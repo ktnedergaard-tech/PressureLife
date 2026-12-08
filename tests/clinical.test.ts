@@ -60,3 +60,23 @@ describe('Analysemotor', () => {
     expect(me.effect).toBeCloseTo(12, 0);
   });
 });
+
+import { resolveDisplayDate } from '../supabase/functions/_shared/displayDate';
+describe('Display-dato (Beurer "16/2" + "4:51")', () => {
+  it('vælger seneste ikke-fremtidige fortolkning', () => {
+    const now = new Date(2027, 1, 16, 17, 10); // 16. feb kl. 17:10
+    const r = resolveDisplayDate({ a: 16, b: 2, hour: 4, minute: 51 }, now)!;
+    expect(r.date.getMonth()).toBe(1);
+    expect(r.date.getDate()).toBe(16);
+    expect(r.date.getHours()).toBe(16); // 4:51 på 12-timers display → 16:51
+  });
+  it('om morgenen bruges 04:51', () => {
+    const r = resolveDisplayDate({ a: 16, b: 2, hour: 4, minute: 51 }, new Date(2027, 1, 16, 5, 0))!;
+    expect(r.date.getHours()).toBe(4);
+  });
+  it('gammel måling giver høj alder', () => {
+    const r = resolveDisplayDate({ a: 16, b: 2, hour: 4, minute: 51 }, new Date(2026, 11, 8, 22, 0))!;
+    expect(r.ageHours).toBeGreaterThan(24 * 200);
+  });
+  it('uden tid → null', () => expect(resolveDisplayDate({ a: 1, b: 2, hour: null, minute: null })).toBeNull());
+});

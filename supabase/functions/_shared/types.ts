@@ -28,6 +28,7 @@ export interface Profile {
   target_dia: number | null;
   doctor_target: boolean;
   limitations: string | null;
+  doctor_name?: string | null;
   step_goal: number | null;
   reminder_times: string[]; // "07:30"
   onboarded_at: string | null;

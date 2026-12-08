@@ -9,6 +9,7 @@ import { Button, Card, Chips, PageHeader, Segmented, Spinner, Sheet, cx } from '
 import { BPBadge, SafetyAlert } from '@/components/bp';
 import { fileToDataUrl } from '@/lib/image';
 import { readBPImage } from '@/lib/ai';
+import { resolveDisplayDate } from '@shared/displayDate';
 import { periodForDate, RED_FLAG_SYMPTOMS, MILD_SYMPTOMS } from '@shared/bp';
 import { round } from '@shared/stats';
 import { fmtTime, toLocalInput, uid } from '@/lib/format';
@@ -32,6 +33,7 @@ export default function Measure() {
   const [image, setImage] = useState<string | null>(null);
   const [ocr, setOcr] = useState<'idle' | 'reading' | 'done' | 'failed' | 'offline'>('idle');
   const [ocrNote, setOcrNote] = useState('');
+  const [dateWarn, setDateWarn] = useState<string | null>(null);
   const [saved, setSaved] = useState<{ sys: number; dia: number } | null>(null);
   const camRef = useRef<HTMLInputElement>(null);
   const upRef = useRef<HTMLInputElement>(null);
@@ -49,7 +51,9 @@ export default function Measure() {
     try {
       const r = await readBPImage(url);
       if (r.systolic == null) { setOcr('failed'); setOcrNote(r.notes); setDraft((d) => ({ ...d, source: src })); return; }
-      const at = r.measured_at ? new Date(r.measured_at) : new Date();
+      const res = resolveDisplayDate(r.display_datetime);
+      const at = res?.date ?? new Date();
+      setDateWarn(res && res.ageHours > 12 ? t('measure.oldReading', { when: `${at.toLocaleDateString(locale)} ${fmtTime(at, locale)}` }) : res?.ambiguous && res.ageHours > 1 ? t('measure.checkDate') : null);
       setDraft({ systolic: r.systolic, diastolic: r.diastolic, pulse: r.pulse, at: toLocalInput(at), source: src, conf: r.confidence });
       setPeriod(periodForDate(at));
       setOcr('done'); setOcrNote(r.notes);
@@ -63,7 +67,7 @@ export default function Measure() {
     if (!valid(draft)) return;
     setSession([...session, draft]);
     setDraft({ ...blank(), at: toLocalInput(new Date()) });
-    setImage(null); setOcr('idle');
+    setImage(null); setOcr('idle'); setDateWarn(null);
   }
 
   async function save() {
@@ -112,6 +116,7 @@ export default function Measure() {
               <span>{t(`measure.ocr.${ocr}`)}{ocr === 'done' && draft.conf != null ? ` (${Math.round(draft.conf * 100)}%)` : ''}{ocrNote ? ` – ${ocrNote}` : ''}</span>
             </div>
           )}
+          {dateWarn && <div className="px-4 pb-3 text-[13px] text-orange-500 flex gap-2"><Info size={16} className="shrink-0 mt-0.5" />{dateWarn}</div>}
           {image && <button onClick={() => (mode === 'camera' ? camRef : upRef).current?.click()} className="w-full py-3 text-accent text-[14px] font-semibold border-t border-line/[0.06]">{t('measure.retake')}</button>}
         </Card>
       )}

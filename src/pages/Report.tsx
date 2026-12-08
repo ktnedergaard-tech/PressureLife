@@ -11,7 +11,8 @@ import { InsightCard, describeInsight } from '@/components/insights';
 import { buildWeeklyReport } from '@shared/report';
 import { addDays, dateKey, startOfWeekKey } from '@shared/dates';
 import { requestWeeklyReport } from '@/lib/ai';
-import { buildReportPdf, shareOrDownload } from '@/lib/pdf';
+import { buildReportPdf, buildHomeSheetPdf, shareOrDownload } from '@/lib/pdf';
+import { metricByDay } from '@shared/analysis';
 import { fmtDate } from '@/lib/format';
 
 export default function Report() {
@@ -51,10 +52,19 @@ export default function Report() {
     finally { setBusy(false); }
   }
 
+  const latestWeight = (() => { const w = [...metricByDay(metrics, 'weight_kg')].sort((a, b) => a[0].localeCompare(b[0])); return w.length ? w[w.length - 1][1] : profile?.weight_kg ?? null; })();
+  const pdfName = includeName ? profile?.display_name || user?.name || null : null;
+
+  async function exportSheet() {
+    const doc = buildHomeSheetPdf(readings, { t, locale, profile, name: pdfName, weight: latestWeight });
+    await shareOrDownload(doc, `Blodtryksskema-${dateKey(new Date())}.pdf`);
+  }
+
   async function exportPdf() {
     const doc = buildReportPdf(r, {
+      sheet: { readings, weight: latestWeight },
       t, locale, profile, meds: meds.filter((m) => m.active),
-      name: includeName ? profile?.display_name || user?.name || null : null,
+      name: pdfName,
       summary: stored?.ai_summary ?? localSummary,
       insightsText: patterns.map((i) => { const d = describeInsight(i, t); return `${d.title}: ${d.text}${i.documented ? ` (${t('insight.documented')})` : ''}`; }),
     });
@@ -103,6 +113,7 @@ export default function Report() {
       <div className="card p-4">
         <div className="flex items-center justify-between mb-3"><span className="text-[14px]">{t('report.includeName')}</span><Toggle checked={includeName} onChange={setIncludeName} /></div>
         <Button className="w-full h-14" onClick={exportPdf}>{'share' in navigator ? <Share2 size={18} /> : <FileDown size={18} />}{t('report.exportPdf')}</Button>
+        <Button variant="secondary" className="w-full mt-3" onClick={exportSheet}><FileDown size={18} />{t('report.exportSheet')}</Button>
         <p className="text-[12px] text-muted mt-2">{t('report.pdfHint')}</p>
       </div>
     </div>

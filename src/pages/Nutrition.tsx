@@ -12,7 +12,7 @@ import { dateKey } from '@shared/dates';
 import type { Meal, MealItem } from '@shared/types';
 
 type Draft = Omit<Meal, 'id' | 'is_demo' | 'user_id'> & { id?: string };
-const REFS = ['none', 'plate', 'fork', 'card', 'hand', 'can'] as const;
+const REFS = ['auto', 'plate', 'fork', 'card', 'hand', 'can'] as const;
 
 const totals = (items: MealItem[]) => ({
   kcal: Math.round(items.reduce((a, i) => a + (i.kcal || 0), 0)),
@@ -31,7 +31,7 @@ export default function Nutrition() {
   const [day, setDay] = useState(dateKey(new Date()));
   const [draft, setDraft] = useState<Draft | null>(null);
   const [image, setImage] = useState<string | null>(null);
-  const [ref, setRef] = useState<(typeof REFS)[number]>('plate');
+  const [ref, setRef] = useState<(typeof REFS)[number]>('auto');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const cam = useRef<HTMLInputElement>(null), up = useRef<HTMLInputElement>(null);
@@ -53,7 +53,7 @@ export default function Nutrition() {
     if (!aiOk) return;
     setBusy(true);
     try {
-      const r = await analyzeMeal(url, lang, ref === 'none' ? undefined : t(`meal.ref.${ref}`));
+      const r = await analyzeMeal(url, lang, ref === 'auto' ? undefined : t(`meal.ref.${ref}`));
       setDraft({ ...d, title: r.title, items: r.items, ...totals(r.items), bp_friendly_score: r.bp_friendly_score, ai_notes: r.notes, scale_reference: r.scale_reference, confidence: r.confidence });
     } catch { setErr(t('meal.aiFailed')); }
     finally { setBusy(false); }

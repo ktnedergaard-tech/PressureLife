@@ -38,7 +38,8 @@
     "supabase/functions/_shared/analysis.ts",
     "supabase/functions/_shared/score.ts",
     "supabase/functions/_shared/plan.ts",
-    "supabase/functions/_shared/report.ts"
+    "supabase/functions/_shared/report.ts",
+    "supabase/functions/_shared/displayDate.ts"
   ],
   "exclude": [
     "src/sw.ts"
