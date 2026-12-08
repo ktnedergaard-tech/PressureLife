@@ -308,7 +308,7 @@ export const da: Record<string, string> = {
   'privacy.data.title': 'Hvilke data', 'privacy.data.text': 'Profiloplysninger (alder, køn, højde, vægt, mål), blodtryksmålinger, sundhedsdata (søvn, aktivitet, puls m.m.), medicin, måltider, noter og chat med AI-coachen.',
   'privacy.purpose.title': 'Formål', 'privacy.purpose.text': 'At give dig overblik over dit blodtryk, personlige analyser og anbefalinger, påmindelser og rapporter til din læge.',
   'privacy.legal.title': 'Retsgrundlag', 'privacy.legal.text': 'Dit udtrykkelige samtykke (GDPR art. 6(1)(a) og art. 9(2)(a)). Du kan altid trække samtykket tilbage under Indstillinger.',
-  'privacy.processors.title': 'Databehandlere', 'privacy.processors.text': 'Supabase (database og login, hostet i EU), OpenAI (AI-analyse; data bruges ikke til træning) og Google (login). Der er indgået databehandleraftaler.',
+  'privacy.processors.title': 'Databehandlere', 'privacy.processors.text': 'Supabase (database og login, hostet i EU), Anthropic (Claude AI-analyse; API-data bruges ikke til træning) og Google (login). Der er indgået databehandleraftaler.',
   'privacy.ai.title': 'AI og dataminimering', 'privacy.ai.text': 'AI-funktionerne modtager kun de nødvendige sundhedsdata uden navn, e-mail eller andre direkte identifikatorer. AI-nøgler findes udelukkende på serveren.',
   'privacy.images.title': 'Billeder', 'privacy.images.text': 'Billeder af blodtryksmåler og måltider analyseres og kasseres derefter – de gemmes ikke. Lokationsdata (EXIF) fjernes, før billedet sendes.',
   'privacy.security.title': 'Sikkerhed', 'privacy.security.text': 'Kryptering under transport (TLS) og ved lagring (AES-256). Row Level Security sikrer, at kun du har adgang til dine data. Integrations-tokens er utilgængelige for appen.',

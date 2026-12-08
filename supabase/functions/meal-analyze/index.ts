@@ -1,6 +1,6 @@
 // AI-analyse af måltidsbilleder: genkendelse, portionsestimering med skala-referencer, makroer og kalorier.
 import { json, preflight, userClient, rateLimited } from '../_shared/http.ts';
-import { chat, parseJson, VISION_MODEL } from '../_shared/openai.ts';
+import { chat, parseJson } from '../_shared/llm.ts';
 import { MEAL_PROMPT } from '../_shared/prompts.ts';
 import type { MealItem } from '../_shared/types.ts';
 
@@ -18,7 +18,7 @@ Deno.serve(async (req) => {
         { type: 'text', text: `CONTEXT: ${JSON.stringify(context)}` },
         { type: 'image_url', image_url: { url: image, detail: 'high' } },
       ] },
-    ], { json: true, model: VISION_MODEL, temperature: 0.1, maxTokens: 1400 });
+    ], { json: true, effort: 'medium' });
     const r = parseJson<{ title: string; items: MealItem[]; scale_reference: string; confidence: number; bp_friendly_score: number; notes: string }>(raw);
     const num = (x: unknown) => Math.max(0, Math.round((Number(x) || 0) * 10) / 10);
     const items = (r.items ?? []).slice(0, 20).map((i) => ({

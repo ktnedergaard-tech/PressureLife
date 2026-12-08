@@ -1,6 +1,6 @@
 # PressureLife AI
 
-Intelligent, mobiloptimeret blodtryksapp (PWA) med personlig AI-sundhedscoach. React + TypeScript, Supabase, OpenAI (server-side), Recharts.
+Intelligent, mobiloptimeret blodtryksapp (PWA) med personlig AI-sundhedscoach. React + TypeScript, Supabase, Claude API fra Anthropic (server-side), Recharts.
 
 ## Funktioner
 - **Dashboard**: seneste/gennemsnitligt blodtryk, 30-dages graf, hvilepuls, vægt, søvn, aktivitet, dagens plan, mål, AI-observationer, fremdriftsscore (vaner – ikke medicinsk vurdering).
@@ -21,7 +21,7 @@ Uden Supabase-konfiguration kører appen i **lokal tilstand** (data i browseren,
 1. Opret Supabase-projekt (EU-region) og kopiér `.env.example` → `.env` med URL og anon key.
 2. Kør migration: `supabase db push` (eller indsæt `supabase/migrations/*.sql` i SQL-editoren).
 3. Google-login: Authentication → Providers → Google (Client ID/secret fra Google Cloud). Tilføj app-URL under Redirect URLs.
-4. Secrets: `supabase secrets set OPENAI_API_KEY=... OPENAI_MODEL=gpt-4o`
+4. Secrets: `supabase secrets set ANTHROPIC_API_KEY=...` (valgfrit `CLAUDE_MODEL`, standard `claude-opus-5-5`)
    - Integrationer (valgfrit): `WITHINGS_CLIENT_ID/SECRET`, `OURA_CLIENT_ID/SECRET`, `WHOOP_CLIENT_ID/SECRET` (redirect-URI: `https://<projekt>.supabase.co/functions/v1/integrations-oauth`).
    - Push: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `CRON_SECRET` (+ `VITE_VAPID_PUBLIC_KEY` i `.env`). Generér nøgler med `npx web-push generate-vapid-keys`. Aktivér pg_cron-jobbet i bunden af migrationen.
 5. Deploy functions: `supabase functions deploy`

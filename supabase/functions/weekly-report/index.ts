@@ -1,6 +1,6 @@
 // Ugentlig rapport: deterministisk datagrundlag + AI-sammenfatning.
 import { json, preflight, userClient } from '../_shared/http.ts';
-import { chat } from '../_shared/openai.ts';
+import { chat } from '../_shared/llm.ts';
 import { weeklySummaryPrompt } from '../_shared/prompts.ts';
 import { loadUserData, anonymizedProfile } from '../_shared/loaders.ts';
 import { buildWeeklyReport } from '../_shared/report.ts';
@@ -17,7 +17,7 @@ Deno.serve(async (req) => {
     const summary = await chat([
       { role: 'system', content: weeklySummaryPrompt(lang) },
       { role: 'user', content: `CONTEXT:\n${JSON.stringify({ profile: anonymizedProfile(profile), medications: meds.filter((m) => m.active).map((m) => m.name), report: forAI })}` },
-    ], { maxTokens: 700 });
+    ], { effort: 'medium' });
     const { data: row, error } = await u.sb.from('weekly_reports')
       .upsert({ week_start: weekStart, data, ai_summary: summary }, { onConflict: 'user_id,week_start' }).select().single();
     if (error) throw error;

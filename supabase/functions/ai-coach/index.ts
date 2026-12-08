@@ -1,6 +1,6 @@
 // AI-sundhedscoach: chat om brugerens egne data.
 import { json, preflight, userClient, rateLimited } from '../_shared/http.ts';
-import { chat, type Msg } from '../_shared/openai.ts';
+import { chat, type Msg } from '../_shared/llm.ts';
 import { coachSystemPrompt } from '../_shared/prompts.ts';
 import { loadUserData, anonymizedProfile } from '../_shared/loaders.ts';
 import { buildAIContext } from '../_shared/analysis.ts';
@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
       { role: 'user', content: message },
     ];
     const safety = EMERGENCY.test(message) ? 'emergency' : null;
-    let reply = await chat(messages, { temperature: 0.4 });
+    let reply = await chat(messages, { effort: 'medium' });
     if (safety) {
       const prefix = lang.startsWith('da')
         ? '⚠️ Hvis du har disse symptomer nu, så ring 112 med det samme.\n\n'

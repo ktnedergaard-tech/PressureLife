@@ -1,6 +1,6 @@
 // Daglig handlingsplan: regelmotor + personlig AI-note. Gemmes pr. dato.
 import { json, preflight, userClient } from '../_shared/http.ts';
-import { chat } from '../_shared/openai.ts';
+import { chat } from '../_shared/llm.ts';
 import { dailyNotePrompt } from '../_shared/prompts.ts';
 import { loadUserData, anonymizedProfile } from '../_shared/loaders.ts';
 import { generateDailyPlan } from '../_shared/plan.ts';
@@ -19,7 +19,7 @@ Deno.serve(async (req) => {
       note = await chat([
         { role: 'system', content: dailyNotePrompt(lang) },
         { role: 'user', content: `CONTEXT:\n${JSON.stringify(ctx)}` },
-      ], { maxTokens: 220, temperature: 0.6 });
+      ], { effort: 'low' });
     } catch (e) { console.error('note failed', e); }
     const row = { date, items, ai_note: note, generated_by: note ? 'ai' : 'rules' };
     const { data, error } = await u.sb.from('daily_plans').upsert(row, { onConflict: 'user_id,date' }).select().single();

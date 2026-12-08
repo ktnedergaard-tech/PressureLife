@@ -284,7 +284,7 @@ export const en: Record<string, string> = {
   'privacy.data.title': 'What data', 'privacy.data.text': 'Profile (age, sex, height, weight, goals), blood pressure readings, health data (sleep, activity, heart rate etc.), medication, meals, notes and chat with the AI coach.',
   'privacy.purpose.title': 'Purpose', 'privacy.purpose.text': 'To give you an overview of your blood pressure, personal analyses and recommendations, reminders and reports for your doctor.',
   'privacy.legal.title': 'Legal basis', 'privacy.legal.text': 'Your explicit consent (GDPR Art. 6(1)(a) and Art. 9(2)(a)). You can withdraw consent at any time in Settings.',
-  'privacy.processors.title': 'Processors', 'privacy.processors.text': 'Supabase (database and sign-in, hosted in the EU), OpenAI (AI analysis; data not used for training) and Google (sign-in). Data processing agreements are in place.',
+  'privacy.processors.title': 'Processors', 'privacy.processors.text': 'Supabase (database and sign-in, hosted in the EU), Anthropic (Claude AI analysis; API data not used for training) and Google (sign-in). Data processing agreements are in place.',
   'privacy.ai.title': 'AI and data minimisation', 'privacy.ai.text': 'AI features only receive the necessary health data without name, email or other direct identifiers. AI keys exist only on the server.',
   'privacy.images.title': 'Images', 'privacy.images.text': 'Photos of your monitor and meals are analysed and then discarded – they are not stored. Location metadata (EXIF) is removed before upload.',
   'privacy.security.title': 'Security', 'privacy.security.text': 'Encryption in transit (TLS) and at rest (AES-256). Row Level Security ensures only you can access your data. Integration tokens are inaccessible to the app.',

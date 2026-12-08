@@ -1,6 +1,6 @@
 // Aflæsning af blodtryksmålerens display fra foto (vision).
 import { json, preflight, userClient, rateLimited } from '../_shared/http.ts';
-import { chat, parseJson, VISION_MODEL } from '../_shared/openai.ts';
+import { chat, parseJson } from '../_shared/llm.ts';
 import { BP_OCR_PROMPT } from '../_shared/prompts.ts';
 
 interface OcrResult { systolic: number | null; diastolic: number | null; pulse: number | null; display_datetime: { a: number | null; b: number | null; hour: number | null; minute: number | null } | null; memory_slot: number | null; brand: string | null; confidence: number; notes: string }
@@ -17,7 +17,7 @@ Deno.serve(async (req) => {
     const raw = await chat([
       { role: 'system', content: BP_OCR_PROMPT },
       { role: 'user', content: [{ type: 'text', text: 'Aflæs displayet.' }, { type: 'image_url', image_url: { url: image, detail: 'high' } }] },
-    ], { json: true, model: VISION_MODEL, temperature: 0 });
+    ], { json: true, effort: 'medium' });
     const r = parseJson<OcrResult>(raw);
     const sys = inRange(r.systolic, 60, 260), dia = inRange(r.diastolic, 30, 160);
     const valid = sys != null && dia != null && sys > dia;
