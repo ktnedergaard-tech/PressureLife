@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 246 246 249;
+  --card: 255 255 255;
+  --elev: 238 238 243;
+  --line: 0 0 0;
+  --ink: 16 16 20;
+  --muted: 112 112 124;
+  --accent: 88 86 214;
+  --accent2: 32 196 178;
+  color-scheme: light;
+}
+.dark {
+  --bg: 7 7 10;
+  --card: 20 20 24;
+  --elev: 32 32 38;
+  --line: 255 255 255;
+  --ink: 244 244 247;
+  --muted: 142 142 154;
+  --accent: 129 127 255;
+  --accent2: 52 222 196;
+  color-scheme: dark;
+}
+
+html, body, #root { height: 100%; }
+body {
+  @apply bg-bg text-ink font-sans antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+  font-feature-settings: 'ss01', 'cv11';
+}
+input, select, textarea, button { font: inherit; }
+.tabular { font-variant-numeric: tabular-nums; }
+.safe-top { padding-top: env(safe-area-inset-top); }
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+@layer components {
+  .card { @apply bg-card rounded-3xl border border-line/[0.06] shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-12px_rgba(0,0,0,0.12)] dark:shadow-none; }
+  .glass { @apply bg-card/70 backdrop-blur-2xl backdrop-saturate-150; }
+  .label { @apply text-[11px] font-semibold uppercase tracking-[0.08em] text-muted; }
+  .input { @apply w-full rounded-2xl bg-elev/70 px-4 py-3.5 text-[16px] outline-none ring-0 border border-transparent focus:border-accent/60 transition placeholder:text-muted/60; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-[15px] font-semibold transition active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none; }
+  .btn-primary { @apply btn text-white bg-gradient-to-br from-accent to-[rgb(var(--accent)/0.8)] shadow-[0_8px_24px_-8px_rgb(var(--accent)/0.6)]; }
+  .btn-secondary { @apply btn bg-elev text-ink; }
+  .btn-ghost { @apply btn bg-transparent text-accent px-3; }
+  .btn-danger { @apply btn bg-red-500/10 text-red-500; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium bg-elev text-ink/80 transition; }
+  .chip-on { @apply bg-accent text-white; }
+  .gradient-text { @apply bg-clip-text text-transparent bg-gradient-to-r from-accent to-accent2; }
+}
+
+.recharts-surface:focus, .recharts-wrapper *:focus { outline: none; }

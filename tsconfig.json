@@ -1,0 +1,47 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "types": [
+      "vite/client"
+    ],
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "@shared/*": [
+        "./supabase/functions/_shared/*"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "supabase/functions/_shared/types.ts",
+    "supabase/functions/_shared/bp.ts",
+    "supabase/functions/_shared/stats.ts",
+    "supabase/functions/_shared/dates.ts",
+    "supabase/functions/_shared/analysis.ts",
+    "supabase/functions/_shared/score.ts",
+    "supabase/functions/_shared/plan.ts",
+    "supabase/functions/_shared/report.ts",
+    "supabase/functions/_shared/displayDate.ts"
+  ],
+  "exclude": [
+    "src/sw.ts"
+  ]
+}
