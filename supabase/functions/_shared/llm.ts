@@ -24,7 +24,7 @@ function toBlock(p: Part) {
  * Ét kald til Claude. System-beskeder samles i `system`; resten sendes som samtale.
  * effort styrer tænkedybde (Opus 5.5 tænker altid adaptivt): low til korte tekster, medium som standard.
  */
-export async function chat(messages: Msg[], opts: { json?: boolean; effort?: 'low' | 'medium' | 'high' } = {}) {
+export async function chat(messages: Msg[], opts: { json?: boolean; effort?: 'low' | 'medium' | 'high'; schema?: Record<string, unknown> } = {}) {
   const system = messages.filter((m) => m.role === 'system').map((m) => String(m.content)).join('\n\n')
     + (opts.json ? '\n\nSvar KUN med ét gyldigt JSON-objekt – ingen forklarende tekst før eller efter.' : '');
   const convo = messages.filter((m) => m.role !== 'system').map((m) => ({
@@ -37,15 +37,21 @@ export async function chat(messages: Msg[], opts: { json?: boolean; effort?: 'lo
     max_tokens: 16000,
     system,
     messages: convo,
-    output_config: { effort: opts.effort ?? 'medium' },
+    output_config: { effort: opts.effort ?? 'medium', ...(opts.schema ? { format: { type: 'json_schema', schema: opts.schema } } : {}) },
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',
   } as any);
+  if (res.stop_reason === 'max_tokens') throw new Error('max_tokens: svaret blev afkortet');
   if (res.stop_reason === 'refusal') throw new Error(`refusal: ${res.stop_details?.category ?? 'unknown'}`);
   return res.content.filter((b: any) => b.type === 'text').map((b: any) => b.text).join('').trim() as string;
 }
 
 export function parseJson<T>(s: string): T {
   const m = s.match(/\{[\s\S]*\}/);
-  return JSON.parse(m ? m[0] : s) as T;
+  try {
+    return JSON.parse(m ? m[0] : s) as T;
+  } catch (e) {
+    console.error(`parseJson: ${s.length} tegn, slutter med: ${s.slice(-200)}`);
+    throw e;
+  }
 }

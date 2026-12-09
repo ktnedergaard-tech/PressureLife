@@ -4,6 +4,22 @@ import { chat, parseJson } from '../_shared/llm.ts';
 import { MEAL_PROMPT } from '../_shared/prompts.ts';
 import type { MealItem } from '../_shared/types.ts';
 
+// Struktureret output: API'et garanterer gyldig JSON i dette format.
+const NUM = { type: 'number' };
+const MEAL_SCHEMA = {
+  type: 'object', additionalProperties: false,
+  required: ['title', 'items', 'scale_reference', 'confidence', 'bp_friendly_score', 'notes'],
+  properties: {
+    title: { type: 'string' },
+    items: { type: 'array', items: {
+      type: 'object', additionalProperties: false,
+      required: ['name', 'grams', 'kcal', 'protein_g', 'carbs_g', 'fat_g', 'fiber_g', 'sodium_mg', 'potassium_mg'],
+      properties: { name: { type: 'string' }, grams: NUM, kcal: NUM, protein_g: NUM, carbs_g: NUM, fat_g: NUM, fiber_g: NUM, sodium_mg: NUM, potassium_mg: NUM },
+    } },
+    scale_reference: { type: 'string' }, confidence: NUM, bp_friendly_score: NUM, notes: { type: 'string' },
+  },
+};
+
 Deno.serve(async (req) => {
   const pf = preflight(req); if (pf) return pf;
   const u = await userClient(req); if (u instanceof Response) return u;
@@ -18,7 +34,7 @@ Deno.serve(async (req) => {
         { type: 'text', text: `CONTEXT: ${JSON.stringify(context)}` },
         { type: 'image_url', image_url: { url: image, detail: 'high' } },
       ] },
-    ], { json: true, effort: 'medium' });
+    ], { json: true, effort: 'low', schema: MEAL_SCHEMA });
     const r = parseJson<{ title: string; items: MealItem[]; scale_reference: string; confidence: number; bp_friendly_score: number; notes: string }>(raw);
     const num = (x: unknown) => Math.max(0, Math.round((Number(x) || 0) * 10) / 10);
     const items = (r.items ?? []).slice(0, 20).map((i) => ({
