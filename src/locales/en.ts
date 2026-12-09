@@ -115,7 +115,7 @@ export const en: Record<string, string> = {
   'plan.basis': 'The plan is generated every morning from your data and follows ESH 2023 and Danish Health Authority recommendations. It adapts to your progress and limitations.',
 
   'measure.oldReading': 'The display shows a reading from {when}. Is it an older reading from memory? Correct the time if it is wrong.',
-  'measure.clockOff': 'The monitor clock shows {when} – we used the current time instead. Correct it if the reading is older.',
+  'measure.photoTime': 'The photo was taken {when} – the reading is saved at that time. Correct it if it is wrong.',
   'measure.checkDate': 'Check the date and time – the display format can be read in more than one way.',
   'measure.sessionHint': 'Recommended: 2–3 readings 1 min apart (follow your doctor’s instructions)',
   'measure.title': 'New reading', 'measure.subtitle': 'Blood pressure', 'measure.camera': 'Camera', 'measure.upload': 'Upload', 'measure.manual': 'Manual',

@@ -9,7 +9,7 @@ import { Button, Card, Chips, PageHeader, Segmented, Spinner, Sheet, cx } from '
 import { BPBadge, SafetyAlert } from '@/components/bp';
 import { fileToDataUrl } from '@/lib/image';
 import { readBPImage } from '@/lib/ai';
-import { resolveDisplayDate } from '@shared/displayDate';
+import { photoTime } from '@/lib/photoTime';
 import { periodForDate, RED_FLAG_SYMPTOMS, MILD_SYMPTOMS } from '@shared/bp';
 import { round } from '@shared/stats';
 import { fmtTime, toLocalInput, uid } from '@/lib/format';
@@ -51,15 +51,10 @@ export default function Measure() {
     try {
       const r = await readBPImage(url);
       if (r.systolic == null) { setOcr('failed'); setOcrNote(r.notes); setDraft((d) => ({ ...d, source: src })); return; }
-      const res = resolveDisplayDate(r.display_datetime);
-      // Et foto taget med kameraet nu er en ny måling: brug nuværende tid, medmindre displayets tid ligger inden for 3 timer.
-      // (Mange måleres ur er aldrig stillet, så displayets dato kan være måneder forkert.)
-      const clockOff = src === 'camera' && !!res && res.ageHours > 3;
-      const at = src === 'camera' && (!res || clockOff) ? new Date() : res?.date ?? new Date();
-      const shown = res ? `${res.date.toLocaleDateString(locale)} ${fmtTime(res.date, locale)}` : '';
-      setDateWarn(clockOff ? t('measure.clockOff', { when: shown })
-        : res && res.ageHours > 12 ? t('measure.oldReading', { when: shown })
-        : res?.ambiguous && res.ageHours > 1 ? t('measure.checkDate') : null);
+      // Tidspunkt fra telefonen: kamera = nu; upload = hvornår billedet blev taget (EXIF / filens tid).
+      // Blodtryksmålerens ur bruges ikke – det er ofte aldrig stillet.
+      const at = src === 'camera' ? new Date() : await photoTime(f);
+      setDateWarn(src === 'upload' && Date.now() - at.getTime() > 12 * 36e5 ? t('measure.photoTime', { when: `${at.toLocaleDateString(locale)} ${fmtTime(at, locale)}` }) : null);
       setDraft({ systolic: r.systolic, diastolic: r.diastolic, pulse: r.pulse, at: toLocalInput(at), source: src, conf: r.confidence });
       setPeriod(periodForDate(at));
       setOcr('done'); setOcrNote(r.notes);
