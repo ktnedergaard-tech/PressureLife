@@ -12,6 +12,7 @@ import History from '@/pages/History';
 import Coach from '@/pages/Coach';
 import More from '@/pages/More';
 import { useReminderScheduler } from '@/lib/notifications';
+import { useAutoSync } from '@/lib/autoSync';
 
 const Nutrition = lazy(() => import('@/pages/Nutrition'));
 const Report = lazy(() => import('@/pages/Report'));
@@ -32,6 +33,7 @@ function Authed() {
   const { profile, isLoading } = useProfile();
   const { data: consents, isLoading: cl } = useConsents();
   useReminderScheduler();
+  useAutoSync();
   if (isLoading || cl) return <Splash />;
   const consented = consents?.some((c) => c.kind === 'health_data' && c.granted);
   if (!profile?.onboarded_at || !consented) return <Onboarding />;
