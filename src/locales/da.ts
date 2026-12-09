@@ -127,6 +127,7 @@ export const da: Record<string, string> = {
 
   // Måling
   'measure.oldReading': 'Displayet viser en måling fra {when}. Er det en ældre måling fra hukommelsen? Ret tidspunktet, hvis det er forkert.',
+  'measure.clockOff': 'Målerens ur viser {when} – vi har brugt tidspunktet nu i stedet. Ret det, hvis målingen er ældre.',
   'measure.checkDate': 'Kontrollér dato og tidspunkt – displayets format kan læses på flere måder.',
   'measure.sessionHint': 'Anbefalet: 2–3 målinger med 1 min. mellemrum (følg din læges anvisning)',
   'measure.title': 'Ny måling', 'measure.subtitle': 'Blodtryk', 'measure.camera': 'Kamera', 'measure.upload': 'Upload', 'measure.manual': 'Manuel',

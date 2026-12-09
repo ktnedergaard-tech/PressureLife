@@ -52,8 +52,14 @@ export default function Measure() {
       const r = await readBPImage(url);
       if (r.systolic == null) { setOcr('failed'); setOcrNote(r.notes); setDraft((d) => ({ ...d, source: src })); return; }
       const res = resolveDisplayDate(r.display_datetime);
-      const at = res?.date ?? new Date();
-      setDateWarn(res && res.ageHours > 12 ? t('measure.oldReading', { when: `${at.toLocaleDateString(locale)} ${fmtTime(at, locale)}` }) : res?.ambiguous && res.ageHours > 1 ? t('measure.checkDate') : null);
+      // Et foto taget med kameraet nu er en ny måling: brug nuværende tid, medmindre displayets tid ligger inden for 3 timer.
+      // (Mange måleres ur er aldrig stillet, så displayets dato kan være måneder forkert.)
+      const clockOff = src === 'camera' && !!res && res.ageHours > 3;
+      const at = src === 'camera' && (!res || clockOff) ? new Date() : res?.date ?? new Date();
+      const shown = res ? `${res.date.toLocaleDateString(locale)} ${fmtTime(res.date, locale)}` : '';
+      setDateWarn(clockOff ? t('measure.clockOff', { when: shown })
+        : res && res.ageHours > 12 ? t('measure.oldReading', { when: shown })
+        : res?.ambiguous && res.ageHours > 1 ? t('measure.checkDate') : null);
       setDraft({ systolic: r.systolic, diastolic: r.diastolic, pulse: r.pulse, at: toLocalInput(at), source: src, conf: r.confidence });
       setPeriod(periodForDate(at));
       setOcr('done'); setOcrNote(r.notes);
