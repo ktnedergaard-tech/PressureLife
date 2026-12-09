@@ -20,6 +20,8 @@ export const da: Record<string, string> = {
   'login.tagline': 'Forstå og forbedr dit blodtryk med personlig, evidensbaseret AI-coaching.',
   'login.f1': 'Personlig AI-sundhedscoach', 'login.f2': 'Bygget på danske og europæiske retningslinjer', 'login.f3': 'Krypteret og GDPR-sikret',
   'login.google': 'Fortsæt med Google', 'login.local': 'Brug kun på denne enhed',
+  'login.emailPh': 'Din e-mail', 'login.emailSend': 'Send kode', 'login.codeSent': 'Vi har sendt en kode til', 'login.codeVerify': 'Log ind', 'login.codeBack': 'Brug en anden e-mail',
+  'login.emailHint': 'I hjemmeskærms-appen huskes login kun med e-mail-kode – brug den samme e-mail som din Google-konto, så beholder du dine data.',
   'login.noBackend': 'Google-login aktiveres, når Supabase er konfigureret.',
   'login.legal': 'Ved at fortsætte accepterer du vores behandling af helbredsdata som beskrevet i', 'login.privacy': 'privatlivspolitikken',
 
