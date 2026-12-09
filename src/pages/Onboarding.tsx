@@ -54,7 +54,8 @@ export default function Onboarding() {
         ...(g.kind === 'exercise' ? { start_value: null, target_value: 150, unit: 'min' } : {}),
       }));
       if (goals.length) await store.insert('goals', goals);
-      if (demo) await loadDemoData(store, lang);
+      // Demodata må aldrig blokere for at komme i gang; fejler det, kan de indlæses senere under Indstillinger.
+      if (demo) { try { await store.removeDemo(); await loadDemoData(store, lang); } catch (e) { console.error(e); } }
       await qc.invalidateQueries();
     } catch (e) {
       setErr((e as Error).message);
