@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Camera, ImageUp, Plus, Trash2, Info, ScanLine, CheckCircle2, BookOpen } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { useAuth } from '@/auth/AuthProvider';
-import { useMutate } from '@/data/hooks';
+import { useMutate, useReadings } from '@/data/hooks';
 import { Button, Card, Chips, PageHeader, Segmented, Spinner, Sheet, cx } from '@/components/ui';
 import { BPBadge, SafetyAlert } from '@/components/bp';
 import { fileToDataUrl } from '@/lib/image';
@@ -12,7 +12,7 @@ import { readBPImage } from '@/lib/ai';
 import { photoTime } from '@/lib/photoTime';
 import { periodForDate, RED_FLAG_SYMPTOMS, MILD_SYMPTOMS } from '@shared/bp';
 import { round } from '@shared/stats';
-import { fmtTime, toLocalInput, uid } from '@/lib/format';
+import { fmtTime, fromLocalInput, toLocalInput, uid } from '@/lib/format';
 import type { DayPeriod, Source } from '@shared/types';
 
 interface Draft { systolic: number | null; diastolic: number | null; pulse: number | null; at: string; source: Source; conf: number | null }
@@ -23,6 +23,7 @@ export default function Measure() {
   const nav = useNavigate();
   const { status } = useAuth();
   const m = useMutate('bp_readings');
+  const { data: readings = [] } = useReadings();
   const [mode, setMode] = useState<'camera' | 'upload' | 'manual'>('camera');
   const [draft, setDraft] = useState<Draft>(blank());
   const [session, setSession] = useState<Draft[]>([]);
@@ -74,8 +75,16 @@ export default function Measure() {
   async function save() {
     if (!all.length || !avg) return;
     const sid = uid();
-    await m.insert.mutateAsync(all.map((d) => ({
-      measured_at: new Date(d.at).toISOString(), systolic: d.systolic, diastolic: d.diastolic, pulse: d.pulse, period,
+    // Databasen kræver unikt tidspunkt pr. kilde. Flere målinger i samme minut får derfor hvert sit sekund.
+    const used = new Set(readings.filter((r) => !r.is_demo).map((r) => `${r.source}|${new Date(r.measured_at).getTime()}`));
+    const times = all.map((d) => {
+      let ms = new Date(fromLocalInput(d.at) ?? Date.now()).getTime();
+      while (used.has(`${d.source}|${ms}`)) ms += 1000;
+      used.add(`${d.source}|${ms}`);
+      return new Date(ms).toISOString();
+    });
+    await m.insert.mutateAsync(all.map((d, i) => ({
+      measured_at: times[i], systolic: d.systolic, diastolic: d.diastolic, pulse: d.pulse, period,
       session_id: sid, stress, symptoms, note: note.trim() || null, source: d.source, ocr_confidence: d.conf, is_demo: false,
     })));
     setSaved({ sys: avg.sys, dia: avg.dia });

@@ -7,7 +7,7 @@ import { useConsents, useMeals, useMutate } from '@/data/hooks';
 import { Button, Field, PageHeader, SectionTitle, Sheet, Spinner, Empty, Bar, cx } from '@/components/ui';
 import { fileToDataUrl } from '@/lib/image';
 import { analyzeMeal } from '@/lib/ai';
-import { fmtTime, toLocalInput } from '@/lib/format';
+import { fmtTime, fromLocalInput, toLocalInput } from '@/lib/format';
 import { dateKey } from '@shared/dates';
 import type { Meal, MealItem } from '@shared/types';
 
@@ -154,7 +154,7 @@ export default function Nutrition() {
                   {(['breakfast', 'lunch', 'dinner', 'snack'] as const).map((k) => <option key={k} value={k}>{t(`meal.type.${k}`)}</option>)}
                 </select>
               </Field>
-              <Field label={t('common.time')}><input type="datetime-local" className="input" value={toLocalInput(new Date(draft.eaten_at))} onChange={(e) => setDraft({ ...draft, eaten_at: new Date(e.target.value).toISOString() })} /></Field>
+              <Field label={t('common.time')}><input type="datetime-local" className="input" value={toLocalInput(new Date(draft.eaten_at))} onChange={(e) => { const iso = fromLocalInput(e.target.value); if (iso) setDraft({ ...draft, eaten_at: iso }); }} /></Field>
             </div>
             <div className="label mb-2 px-1">{t('meal.items')}</div>
             <div className="space-y-2 mb-3">

@@ -7,7 +7,7 @@ import { BPBadge } from '@/components/bp';
 import { BPTrendChart } from '@/components/charts';
 import { summarize, filterSince } from '@shared/analysis';
 import { classifyBP, BP_COLORS, MILD_SYMPTOMS, RED_FLAG_SYMPTOMS, type BPCategory } from '@shared/bp';
-import { fmtDate, fmtTime, toLocalInput } from '@/lib/format';
+import { fmtDate, fmtTime, fromLocalInput, toLocalInput } from '@/lib/format';
 import type { BPReading, DayPeriod } from '@shared/types';
 import { dateKey } from '@shared/dates';
 
@@ -150,7 +150,7 @@ function EditReading({ reading, onClose }: { reading: BPReading | null; onClose:
           </Field>
         ))}
       </div>
-      <Field label={t('common.time')}><input className="input" type="datetime-local" value={toLocalInput(new Date(cur.measured_at))} onChange={(e) => set({ measured_at: new Date(e.target.value).toISOString() })} /></Field>
+      <Field label={t('common.time')}><input className="input" type="datetime-local" value={toLocalInput(new Date(cur.measured_at))} onChange={(e) => { const iso = fromLocalInput(e.target.value); if (iso) set({ measured_at: iso }); }} /></Field>
       <Field label={t('measure.periodLabel')}><Segmented value={cur.period} onChange={(v) => set({ period: v })} options={(['morning', 'afternoon', 'evening', 'night'] as const).map((p) => ({ value: p, label: t(`period.${p}`) }))} /></Field>
       <Field label={t('measure.stress')}><Segmented value={cur.stress ?? 0} onChange={(v) => set({ stress: v || null })} options={[0, 1, 2, 3, 4, 5].map((v) => ({ value: v, label: v ? String(v) : '–' }))} /></Field>
       <Field label={t('measure.symptoms')}><Chips multi value={cur.symptoms} onChange={(v) => set({ symptoms: v })} options={[...MILD_SYMPTOMS, ...RED_FLAG_SYMPTOMS].map((s) => ({ value: s, label: t(`symptom.${s}`) }))} /></Field>
