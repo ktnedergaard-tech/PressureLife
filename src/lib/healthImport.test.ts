@@ -30,3 +30,10 @@ test('aliaser, mellemrum og objekter', () => {
   expect(toMetrics({ ' Steps ': { value: 8432 } }, now).metrics).toEqual([{ date: '2026-12-09', type: 'steps', value: 8432 }]);
   expect(toMetrics({ Skridt: '8.432' }, now).metrics[0].value).toBe(8432);
 });
+
+test('søvn i timer, minutter eller sekunder', () => {
+  const now = new Date('2026-12-09T12:00:00Z');
+  expect(toMetrics({ sleep: 7.5 }, now).metrics[0].value).toBe(7.5);
+  expect(toMetrics({ 'Søvn': 450 }, now).metrics[0].value).toBe(7.5);
+  expect(toMetrics({ sleep: 27000 }, now).metrics[0].value).toBe(7.5);
+});

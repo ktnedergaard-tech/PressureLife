@@ -58,6 +58,8 @@ export function toMetrics(rawBody: Record<string, unknown>, now = new Date()) {
   for (const [key, f] of Object.entries(HEALTH_FIELDS)) {
     let v = parseNum(body[key], f.int);
     if (key === 'sleep_hours' && v == null && body.sleep_minutes != null) { const m = parseNum(body.sleep_minutes); v = m == null ? null : m / 60; }
+    // Søvn fra Genveje kommer ofte i minutter eller sekunder: gæt enheden ud fra størrelsen.
+    if (key === 'sleep_hours' && v != null && v > 24) v = v <= 1440 ? v / 60 : v / 3600;
     if (v == null || v < f.min || v > f.max) continue;
     metrics.push({ date, type: f.type, value: f.int ? Math.round(v) : Math.round(v * 10) / 10 });
   }
