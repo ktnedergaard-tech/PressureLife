@@ -7,12 +7,20 @@ import { useAuth } from '@/auth/AuthProvider';
 import { useT } from '@/lib/i18n';
 import { BACKEND_CONFIGURED } from '@/lib/config';
 import { Spinner } from '@/components/ui';
+import { Mail } from 'lucide-react';
+
+// iOS-hjemmeskærms-app: Google-redirect gemmer login i Safari i stedet for appen → foreslå e-mail-kode.
+const standalone = typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone === true);
 
 export default function Login() {
   const t = useT();
-  const { signInWithGoogle, useLocalMode } = useAuth();
+  const { signInWithGoogle, signInWithPassword, signUpWithPassword, useLocalMode } = useAuth();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [email, setEmail] = useState('');
+  const [password, setPw] = useState('');
+  const [info, setInfo] = useState<string | null>(null);
+  const run = async (fn: () => Promise<void>) => { setBusy(true); setErr(null); setInfo(null); try { await fn(); } catch (e) { setErr(String((e as Error).message)); } finally { setBusy(false); } };
 
   return (
     <div className="min-h-full relative overflow-hidden flex flex-col safe-top safe-bottom">
@@ -37,10 +45,27 @@ export default function Login() {
         </div>
 
         <div className="mt-auto pt-10 space-y-3">
-          <button disabled={!BACKEND_CONFIGURED || busy} onClick={async () => { setBusy(true); setErr(null); try { await signInWithGoogle(); } catch (e) { setErr(String((e as Error).message)); setBusy(false); } }}
+          <button disabled={!BACKEND_CONFIGURED || busy} onClick={() => run(signInWithGoogle)}
             className="btn w-full bg-ink text-bg h-14 text-[16px]">
             {busy ? <Spinner /> : <GoogleIcon />} {t('login.google')}
           </button>
+          {BACKEND_CONFIGURED && (
+            <div className="rounded-2xl bg-card border border-line/[0.06] p-3 space-y-2">
+              {standalone && <p className="text-[12px] text-muted leading-snug">{t('login.emailHint')}</p>}
+              <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); run(() => signInWithPassword(email.trim(), password)); }}>
+                <input type="email" required autoComplete="username" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)}
+                  placeholder={t('login.emailPh')} className="input h-12" />
+                <input type="password" required minLength={6} autoComplete="current-password" value={password} onChange={(e) => setPw(e.target.value)}
+                  placeholder={t('login.pwPh')} className="input h-12" />
+                <div className="flex gap-2">
+                  <button disabled={busy || !email.includes('@') || password.length < 6} className="btn bg-ink text-bg h-12 flex-1"><Mail size={18} /> {t('login.pwSignIn')}</button>
+                  <button type="button" disabled={busy || !email.includes('@') || password.length < 6} className="btn-secondary h-12 px-4"
+                    onClick={() => run(async () => { if ((await signUpWithPassword(email.trim(), password)) === 'confirm') setInfo(t('login.confirmSent')); })}>{t('login.pwSignUp')}</button>
+                </div>
+              </form>
+              {info && <p className="text-[13px] text-accent">{info}</p>}
+            </div>
+          )}
           {!BACKEND_CONFIGURED && <p className="text-[12px] text-muted text-center">{t('login.noBackend')}</p>}
           {err && <p className="text-[13px] text-red-500 text-center">{err}</p>}
           <button onClick={useLocalMode} className="btn-secondary w-full h-14"><HardDrive size={18} /> {t('login.local')}</button>

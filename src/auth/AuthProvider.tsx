@@ -11,6 +11,9 @@ interface AuthCtx {
   session: Session | null;
   user: { id: string; email: string | null; name: string | null; avatar: string | null } | null;
   signInWithGoogle: () => Promise<void>;
+  signInWithPassword: (email: string, password: string) => Promise<void>;
+  signUpWithPassword: (email: string, password: string) => Promise<'signedIn' | 'confirm'>;
+  setPassword: (password: string) => Promise<void>;
   useLocalMode: () => void;
   signOut: () => Promise<void>;
 }
@@ -41,6 +44,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!supabase) throw new Error('backend_not_configured');
         localStorage.removeItem('pl.mode');
         const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + import.meta.env.BASE_URL } });
+        if (error) throw error;
+      },
+      // E-mail + adgangskode: hele login sker inde i appen (ingen redirect), så sessionen gemmes også i iOS-hjemmeskærms-appen.
+      signInWithPassword: async (email, password) => {
+        if (!supabase) throw new Error('backend_not_configured');
+        localStorage.removeItem('pl.mode');
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+      },
+      signUpWithPassword: async (email, password) => {
+        if (!supabase) throw new Error('backend_not_configured');
+        localStorage.removeItem('pl.mode');
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + import.meta.env.BASE_URL } });
+        if (error) throw error;
+        return data.session ? 'signedIn' : 'confirm';
+      },
+      setPassword: async (password) => {
+        if (!supabase) throw new Error('backend_not_configured');
+        const { error } = await supabase.auth.updateUser({ password });
         if (error) throw error;
       },
       useLocalMode: () => { localStorage.setItem('pl.mode', 'local'); setLocal(true); qc.clear(); },

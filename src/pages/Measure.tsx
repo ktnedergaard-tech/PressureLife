@@ -4,15 +4,15 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Camera, ImageUp, Plus, Trash2, Info, ScanLine, CheckCircle2, BookOpen } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { useAuth } from '@/auth/AuthProvider';
-import { useMutate } from '@/data/hooks';
+import { useMutate, useReadings } from '@/data/hooks';
 import { Button, Card, Chips, PageHeader, Segmented, Spinner, Sheet, cx } from '@/components/ui';
 import { BPBadge, SafetyAlert } from '@/components/bp';
 import { fileToDataUrl } from '@/lib/image';
 import { readBPImage } from '@/lib/ai';
-import { resolveDisplayDate } from '@shared/displayDate';
+import { photoTime } from '@/lib/photoTime';
 import { periodForDate, RED_FLAG_SYMPTOMS, MILD_SYMPTOMS } from '@shared/bp';
 import { round } from '@shared/stats';
-import { fmtTime, toLocalInput, uid } from '@/lib/format';
+import { fmtTime, fromLocalInput, toLocalInput, uid } from '@/lib/format';
 import type { DayPeriod, Source } from '@shared/types';
 
 interface Draft { systolic: number | null; diastolic: number | null; pulse: number | null; at: string; source: Source; conf: number | null }
@@ -23,6 +23,7 @@ export default function Measure() {
   const nav = useNavigate();
   const { status } = useAuth();
   const m = useMutate('bp_readings');
+  const { data: readings = [] } = useReadings();
   const [mode, setMode] = useState<'camera' | 'upload' | 'manual'>('camera');
   const [draft, setDraft] = useState<Draft>(blank());
   const [session, setSession] = useState<Draft[]>([]);
@@ -51,9 +52,10 @@ export default function Measure() {
     try {
       const r = await readBPImage(url);
       if (r.systolic == null) { setOcr('failed'); setOcrNote(r.notes); setDraft((d) => ({ ...d, source: src })); return; }
-      const res = resolveDisplayDate(r.display_datetime);
-      const at = res?.date ?? new Date();
-      setDateWarn(res && res.ageHours > 12 ? t('measure.oldReading', { when: `${at.toLocaleDateString(locale)} ${fmtTime(at, locale)}` }) : res?.ambiguous && res.ageHours > 1 ? t('measure.checkDate') : null);
+      // Tidspunkt fra telefonen: kamera = nu; upload = hvornår billedet blev taget (EXIF / filens tid).
+      // Blodtryksmålerens ur bruges ikke – det er ofte aldrig stillet.
+      const at = src === 'camera' ? new Date() : await photoTime(f);
+      setDateWarn(src === 'upload' && Date.now() - at.getTime() > 12 * 36e5 ? t('measure.photoTime', { when: `${at.toLocaleDateString(locale)} ${fmtTime(at, locale)}` }) : null);
       setDraft({ systolic: r.systolic, diastolic: r.diastolic, pulse: r.pulse, at: toLocalInput(at), source: src, conf: r.confidence });
       setPeriod(periodForDate(at));
       setOcr('done'); setOcrNote(r.notes);
@@ -73,8 +75,16 @@ export default function Measure() {
   async function save() {
     if (!all.length || !avg) return;
     const sid = uid();
-    await m.insert.mutateAsync(all.map((d) => ({
-      measured_at: new Date(d.at).toISOString(), systolic: d.systolic, diastolic: d.diastolic, pulse: d.pulse, period,
+    // Databasen kræver unikt tidspunkt pr. kilde. Flere målinger i samme minut får derfor hvert sit sekund.
+    const used = new Set(readings.filter((r) => !r.is_demo).map((r) => `${r.source}|${new Date(r.measured_at).getTime()}`));
+    const times = all.map((d) => {
+      let ms = new Date(fromLocalInput(d.at) ?? Date.now()).getTime();
+      while (used.has(`${d.source}|${ms}`)) ms += 1000;
+      used.add(`${d.source}|${ms}`);
+      return new Date(ms).toISOString();
+    });
+    await m.insert.mutateAsync(all.map((d, i) => ({
+      measured_at: times[i], systolic: d.systolic, diastolic: d.diastolic, pulse: d.pulse, period,
       session_id: sid, stress, symptoms, note: note.trim() || null, source: d.source, ocr_confidence: d.conf, is_demo: false,
     })));
     setSaved({ sys: avg.sys, dia: avg.dia });

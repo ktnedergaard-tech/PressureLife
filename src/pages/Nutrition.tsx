@@ -7,7 +7,7 @@ import { useConsents, useMeals, useMutate } from '@/data/hooks';
 import { Button, Field, PageHeader, SectionTitle, Sheet, Spinner, Empty, Bar, cx } from '@/components/ui';
 import { fileToDataUrl } from '@/lib/image';
 import { analyzeMeal } from '@/lib/ai';
-import { fmtTime, toLocalInput } from '@/lib/format';
+import { fmtTime, fromLocalInput, toLocalInput } from '@/lib/format';
 import { dateKey } from '@shared/dates';
 import type { Meal, MealItem } from '@shared/types';
 
@@ -34,6 +34,7 @@ export default function Nutrition() {
   const [ref, setRef] = useState<(typeof REFS)[number]>('auto');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [autoSaved, setAutoSaved] = useState(false);
   const cam = useRef<HTMLInputElement>(null), up = useRef<HTMLInputElement>(null);
   const aiOk = status === 'cloud' && consents.some((c) => c.kind === 'ai_processing' && c.granted);
 
@@ -41,7 +42,9 @@ export default function Nutrition() {
   const sum = useMemo(() => totals(todays.flatMap((m) => m.items)), [todays]);
   const sodiumG = sum.sodium_mg != null ? (sum.sodium_mg * 2.5) / 1000 : null; // salt (g) ≈ natrium × 2,5
 
-  const blank = (): Draft => ({ eaten_at: new Date().toISOString(), meal_type: guessType(), title: '', items: [], kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0, sodium_mg: null, bp_friendly_score: null, ai_notes: null, scale_reference: null, confidence: null });
+  // Nyt måltid: dagen der vises (i dag som standard) med klokkeslættet nu.
+  const defaultAt = () => { const n = new Date(); if (day === dateKey(n)) return n.toISOString(); const [y, mo, d] = day.split('-').map(Number); return new Date(y, mo - 1, d, n.getHours(), n.getMinutes()).toISOString(); };
+  const blank = (): Draft => ({ eaten_at: defaultAt(), meal_type: guessType(), title: '', items: [], kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0, sodium_mg: null, bp_friendly_score: null, ai_notes: null, scale_reference: null, confidence: null });
 
   async function onFile(f?: File) {
     if (!f) return;
@@ -49,12 +52,17 @@ export default function Nutrition() {
     const url = await fileToDataUrl(f, 1400);
     setImage(url);
     const d = blank();
-    setDraft(d);
+    setDraft(d); setAutoSaved(false);
     if (!aiOk) return;
     setBusy(true);
     try {
       const r = await analyzeMeal(url, lang, ref === 'auto' ? undefined : t(`meal.ref.${ref}`));
-      setDraft({ ...d, title: r.title, items: r.items, ...totals(r.items), bp_friendly_score: r.bp_friendly_score, ai_notes: r.notes, scale_reference: r.scale_reference, confidence: r.confidence });
+      const analyzed: Draft = { ...d, title: r.title || t(`meal.type.${d.meal_type}`), items: r.items, ...totals(r.items), bp_friendly_score: r.bp_friendly_score, ai_notes: r.notes, scale_reference: r.scale_reference, confidence: r.confidence };
+      // Gemmes med det samme på dagen, så kalorierne tælles med, selv om arket lukkes uden at trykke Gem.
+      const [savedRow] = await mm.insert.mutateAsync([{ ...analyzed, is_demo: false }]) as { id: string }[];
+      setDraft({ ...analyzed, id: savedRow?.id });
+      setDay(dateKey(analyzed.eaten_at));
+      setAutoSaved(true);
     } catch { setErr(t('meal.aiFailed')); }
     finally { setBusy(false); }
   }
@@ -65,7 +73,8 @@ export default function Nutrition() {
     const { id, ...rest } = row;
     if (id) await mm.update.mutateAsync({ id, patch: rest });
     else await mm.insert.mutateAsync([{ ...rest, is_demo: false }]);
-    setDraft(null); setImage(null);
+    setDay(dateKey(row.eaten_at));
+    setDraft(null); setImage(null); setAutoSaved(false);
   }
 
   return (
@@ -134,6 +143,7 @@ export default function Nutrition() {
               </div>
             )}
             {err && <p className="text-[13px] text-orange-500 mb-3">{err}</p>}
+            {autoSaved && <p className="text-[13px] text-emerald-600 mb-3">{t('meal.autoSaved')}</p>}
             {draft.ai_notes && (
               <div className="rounded-2xl bg-accent/10 p-3 mb-4 text-[13px] leading-snug flex gap-2"><Sparkles size={15} className="text-accent shrink-0 mt-0.5" /><div>{draft.ai_notes}{draft.scale_reference && <div className="text-muted mt-1">{t('meal.scaleUsed')}: {draft.scale_reference}{draft.confidence != null ? ` · ${t('meal.confidence')} ${Math.round(draft.confidence * 100)}%` : ''}</div>}</div></div>
             )}
@@ -144,7 +154,7 @@ export default function Nutrition() {
                   {(['breakfast', 'lunch', 'dinner', 'snack'] as const).map((k) => <option key={k} value={k}>{t(`meal.type.${k}`)}</option>)}
                 </select>
               </Field>
-              <Field label={t('common.time')}><input type="datetime-local" className="input" value={toLocalInput(new Date(draft.eaten_at))} onChange={(e) => setDraft({ ...draft, eaten_at: new Date(e.target.value).toISOString() })} /></Field>
+              <Field label={t('common.time')}><input type="datetime-local" className="input" value={toLocalInput(new Date(draft.eaten_at))} onChange={(e) => { const iso = fromLocalInput(e.target.value); if (iso) setDraft({ ...draft, eaten_at: iso }); }} /></Field>
             </div>
             <div className="label mb-2 px-1">{t('meal.items')}</div>
             <div className="space-y-2 mb-3">

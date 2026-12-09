@@ -20,6 +20,10 @@ export const da: Record<string, string> = {
   'login.tagline': 'Forstå og forbedr dit blodtryk med personlig, evidensbaseret AI-coaching.',
   'login.f1': 'Personlig AI-sundhedscoach', 'login.f2': 'Bygget på danske og europæiske retningslinjer', 'login.f3': 'Krypteret og GDPR-sikret',
   'login.google': 'Fortsæt med Google', 'login.local': 'Brug kun på denne enhed',
+  'login.emailPh': 'E-mail', 'login.pwPh': 'Adgangskode (mindst 6 tegn)', 'login.pwSignIn': 'Log ind', 'login.pwSignUp': 'Opret konto',
+  'login.confirmSent': 'Tjek din mail og tryk på bekræftelseslinket. Kom derefter tilbage hertil og log ind.',
+  'login.emailHint': 'I hjemmeskærms-appen huskes login kun med e-mail og adgangskode. Har du brugt Google før: log ind med Google i Safari, sæt en adgangskode under Indstillinger → Konto, og log ind her med den.',
+  'settings.setPassword': 'Sæt adgangskode', 'settings.setPasswordHint': 'Så kan du logge ind med e-mail i hjemmeskærms-appen', 'settings.passwordSaved': 'Adgangskode gemt',
   'login.noBackend': 'Google-login aktiveres, når Supabase er konfigureret.',
   'login.legal': 'Ved at fortsætte accepterer du vores behandling af helbredsdata som beskrevet i', 'login.privacy': 'privatlivspolitikken',
 
@@ -123,6 +127,7 @@ export const da: Record<string, string> = {
 
   // Måling
   'measure.oldReading': 'Displayet viser en måling fra {when}. Er det en ældre måling fra hukommelsen? Ret tidspunktet, hvis det er forkert.',
+  'measure.photoTime': 'Billedet er taget {when} – målingen gemmes på det tidspunkt. Ret det, hvis det er forkert.',
   'measure.checkDate': 'Kontrollér dato og tidspunkt – displayets format kan læses på flere måder.',
   'measure.sessionHint': 'Anbefalet: 2–3 målinger med 1 min. mellemrum (følg din læges anvisning)',
   'measure.title': 'Ny måling', 'measure.subtitle': 'Blodtryk', 'measure.camera': 'Kamera', 'measure.upload': 'Upload', 'measure.manual': 'Manuel',
@@ -212,6 +217,7 @@ export const da: Record<string, string> = {
   'meal.ref.auto': 'Automatisk', 'meal.ref.plate': 'Middagstallerken (~27 cm)', 'meal.ref.fork': 'Gaffel', 'meal.ref.card': 'Betalingskort', 'meal.ref.hand': 'Hånd', 'meal.ref.can': 'Dåse 33 cl',
   'meal.protein': 'Protein', 'meal.carbs': 'Kulhydrat', 'meal.fat': 'Fedt', 'meal.salt': 'Salt i dag (estimeret)', 'meal.saltHint': 'Anbefaling: under 5 g salt om dagen (WHO/ESH).',
   'meal.meals': 'Måltider', 'meal.none': 'Ingen måltider registreret denne dag', 'meal.new': 'Nyt måltid', 'meal.edit': 'Redigér måltid', 'meal.analyzing': 'Analyserer måltid…',
+  'meal.autoSaved': 'Måltidet er gemt på dagen. Ret gerne mængder og tryk Gem.',
   'meal.aiFailed': 'AI-analysen mislykkedes – udfyld manuelt.', 'meal.scaleUsed': 'Skala-reference', 'meal.confidence': 'sikkerhed',
   'meal.title': 'Titel', 'meal.typeLabel': 'Måltid', 'meal.items': 'Fødevarer', 'meal.itemName': 'Fødevare', 'meal.addItem': 'Tilføj fødevare',
   'meal.estimateNote': 'Værdier fra billeder er estimater. Justér gram – næringsværdierne skaleres automatisk.',
@@ -252,6 +258,21 @@ export const da: Record<string, string> = {
   'report.next.exercise': 'Planlæg 5 × 30 min. rask gang eller cykling.', 'report.next.sleep': 'Fast sengetid og 30 min. skærmfri tid før sengetid.', 'report.next.salt': 'Hold saltindtaget under 5 g om dagen.',
 
   // Integrationer
+  'ah.setup': "Opsæt",
+  'ah.title': "Apple Health via Genveje",
+  'ah.intro': "En genvej i Genveje-appen sender dine skridt (og evt. søvn, vægt og hvilepuls) fra Apple Health hertil én gang om dagen. Det tager ca. 5 minutter at sætte op.",
+  'ah.confirmNew': "Opret en ny nøgle? En tidligere genvej holder op med at virke, indtil du indsætter den nye nøgle.",
+  'ah.create': "Opret personlig nøgle",
+  'ah.url': "URL",
+  'ah.header': "Værdi til headeren \"Authorization\"",
+  'ah.once': "Nøglen vises kun nu. Kopiér den ind i genvejen, før du lukker vinduet.",
+  'ah.step1': "Åbn Genveje-appen → tryk + (ny genvej) → navngiv den \"PressureLife sundhed\".",
+  'ah.step2': "Tilføj handlingen \"Find sundhedsprøver\" (Find Health Samples). Vælg type \"Skridt\" og \"Startdato er i dag\".",
+  'ah.step3': "Tilføj \"Beregn statistik\" (Calculate Statistics) og vælg \"Sum\".",
+  'ah.step4': "Tilføj \"Hent indhold af URL\" (Get Contents of URL). Indsæt URL'en ovenfor. Tryk på pilen: Metode = POST. Under Headere: tilføj \"Authorization\" med værdien ovenfor. Under Anmodningstekst: vælg JSON og tilføj et tal-felt \"steps\" = Statistik.",
+  'ah.step5': "Kør genvejen én gang. Svaret skal indeholde \"ok\": true – så står Apple Health som Aktiv her.",
+  'ah.step6': "Gå til fanen Automatisering → Ny → Tidspunkt (fx 23:30, dagligt) → \"Kør straks\" → vælg genvejen \"PressureLife sundhed\".",
+  'ah.extra': "Flere data (valgfrit): gentag trin 2–3 og tilføj felterne i trin 4. Skridt/træning/aktive kalorier = Sum (exercise_min, active_kcal). Hvilepuls, HRV, vægt = Gennemsnit (resting_hr, hrv_ms, weight_kg). Søvn: \"Søvn\" med Sum i minutter (sleep_minutes).",
   'int.subtitle': 'Sundhedsdata', 'int.honest': 'Kun integrationer med en reel, aktiv forbindelse vises som "Aktiv". Intet simuleres.',
   'int.state.connected': 'Aktiv', 'int.state.available': 'Klar til at forbinde', 'int.state.needs_keys': 'Afventer API-adgang', 'int.state.needs_account': 'Kræver Google-login',
   'int.state.native_required': 'Kræver iOS-app', 'int.state.partner_required': 'Afventer partneraftale', 'int.state.unavailable': 'Ikke tilgængelig',
@@ -263,7 +284,7 @@ export const da: Record<string, string> = {
   'int.connect': 'Forbind', 'int.lastSync': 'Senest synkroniseret', 'int.neverSynced': 'Ikke synkroniseret endnu', 'int.error': 'fejl ved seneste synk',
   'int.connectedMsg': '{name} er forbundet. Henter data…', 'int.failedMsg': 'Forbindelsen mislykkedes. Prøv igen.', 'int.synced': '{n} datapunkter hentet.', 'int.syncFailed': 'Synkronisering mislykkedes.',
   'int.disconnectConfirm': 'Afbryd forbindelsen? Allerede importerede data bevares.',
-  'int.footer': 'Apple Health prioriteres i den kommende iOS-app, hvor også OMRON, Garmin, Hume og Apple Watch-data kan hentes via HealthKit.',
+  'int.footer': 'Apple Health (inkl. Apple Watch og apps som OMRON og Hume, der skriver til Apple Health) hentes via Genveje.',
   'int.data.bp': 'Blodtryk', 'int.data.pulse': 'Puls', 'int.data.resting_hr': 'Hvilepuls', 'int.data.hrv': 'HRV', 'int.data.sleep': 'Søvn', 'int.data.steps': 'Skridt',
   'int.data.exercise': 'Træning', 'int.data.weight': 'Vægt', 'int.data.activity': 'Aktivitet',
 

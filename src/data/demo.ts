@@ -44,8 +44,10 @@ export async function loadDemoData(store: DataStore, lang: 'da' | 'en') {
       const session = uid();
       const stress = Math.max(1, Math.min(5, Math.round(2.5 + g())));
       const base = 148 - progress * 12 + (period === 'morning' ? 4 : -2) + (sleep < 6.5 ? 5 : 0) + prevAlcohol * 1.2 + (stress - 2.5) * 2.5 + (salt === 3 ? 2 : 0);
+      const m0 = 5 + Math.round(r() * 10);
       for (let k = 0; k < 2; k++) {
-        const t = new Date(day); t.setHours(h, 5 + k * 2 + Math.round(r() * 10), 0, 0);
+        // 2. måling 2–4 min efter 1. (unikt tidspunkt pr. kilde kræves af databasen)
+        const t = new Date(day); t.setHours(h, k === 0 ? m0 : m0 + 2 + Math.round(r() * 2), 0, 0);
         if (t > now) continue;
         const sys = Math.round(base + g() * 5);
         readings.push({
