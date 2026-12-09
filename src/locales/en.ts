@@ -200,6 +200,7 @@ export const en: Record<string, string> = {
   'meal.ref.auto': 'Automatic', 'meal.ref.plate': 'Dinner plate (~27 cm)', 'meal.ref.fork': 'Fork', 'meal.ref.card': 'Bank card', 'meal.ref.hand': 'Hand', 'meal.ref.can': '33 cl can',
   'meal.protein': 'Protein', 'meal.carbs': 'Carbs', 'meal.fat': 'Fat', 'meal.salt': 'Salt today (estimated)', 'meal.saltHint': 'Recommendation: under 5 g salt per day (WHO/ESH).',
   'meal.meals': 'Meals', 'meal.none': 'No meals logged on this day', 'meal.new': 'New meal', 'meal.edit': 'Edit meal', 'meal.analyzing': 'Analysing meal…',
+  'meal.autoSaved': 'The meal has been saved to the day. Adjust amounts if needed and tap Save.',
   'meal.aiFailed': 'AI analysis failed – fill in manually.', 'meal.scaleUsed': 'Scale reference', 'meal.confidence': 'confidence',
   'meal.title': 'Title', 'meal.typeLabel': 'Meal', 'meal.items': 'Food items', 'meal.itemName': 'Food item', 'meal.addItem': 'Add food item',
   'meal.estimateNote': 'Values from photos are estimates. Adjust grams – nutrients scale automatically.',

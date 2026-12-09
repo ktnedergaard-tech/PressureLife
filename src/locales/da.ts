@@ -217,6 +217,7 @@ export const da: Record<string, string> = {
   'meal.ref.auto': 'Automatisk', 'meal.ref.plate': 'Middagstallerken (~27 cm)', 'meal.ref.fork': 'Gaffel', 'meal.ref.card': 'Betalingskort', 'meal.ref.hand': 'Hånd', 'meal.ref.can': 'Dåse 33 cl',
   'meal.protein': 'Protein', 'meal.carbs': 'Kulhydrat', 'meal.fat': 'Fedt', 'meal.salt': 'Salt i dag (estimeret)', 'meal.saltHint': 'Anbefaling: under 5 g salt om dagen (WHO/ESH).',
   'meal.meals': 'Måltider', 'meal.none': 'Ingen måltider registreret denne dag', 'meal.new': 'Nyt måltid', 'meal.edit': 'Redigér måltid', 'meal.analyzing': 'Analyserer måltid…',
+  'meal.autoSaved': 'Måltidet er gemt på dagen. Ret gerne mængder og tryk Gem.',
   'meal.aiFailed': 'AI-analysen mislykkedes – udfyld manuelt.', 'meal.scaleUsed': 'Skala-reference', 'meal.confidence': 'sikkerhed',
   'meal.title': 'Titel', 'meal.typeLabel': 'Måltid', 'meal.items': 'Fødevarer', 'meal.itemName': 'Fødevare', 'meal.addItem': 'Tilføj fødevare',
   'meal.estimateNote': 'Værdier fra billeder er estimater. Justér gram – næringsværdierne skaleres automatisk.',
