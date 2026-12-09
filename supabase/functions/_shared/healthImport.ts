@@ -14,6 +14,10 @@ export const HEALTH_FIELDS = {
 /** Tal fra Genveje → number. Håndterer "7.523" (tusindtal), "7,5" (decimal), "1.234,5" og enheder. */
 export function parseNum(v: unknown, int = false): number | null {
   if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  if (v && typeof v === 'object' && !Array.isArray(v)) { // fx { value: 8432, unit: 'count' }
+    const o = v as Record<string, unknown>;
+    return parseNum(o.value ?? o.quantity ?? o.amount ?? null, int);
+  }
   if (Array.isArray(v)) { // flere prøver → summér (fx skridt pr. time)
     const xs = v.map((x) => parseNum(x, int)).filter((x): x is number => x != null);
     return xs.length ? xs.reduce((a, b) => a + b, 0) : null;
@@ -33,7 +37,22 @@ export function localDate(now = new Date(), tz = 'Europe/Copenhagen') {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 }
 
-export function toMetrics(body: Record<string, unknown>, now = new Date()) {
+// Danske/alternative feltnavne, som folk naturligt skriver i Genveje.
+const ALIASES: Record<string, string> = { skridt: 'steps', step: 'steps', 'søvn': 'sleep_hours', sleep: 'sleep_hours', 'vægt': 'weight_kg', weight: 'weight_kg',
+  hvilepuls: 'resting_hr', hrv: 'hrv_ms', 'træning': 'exercise_min', 'aktive_kalorier': 'active_kcal', sleepminutes: 'sleep_minutes' };
+
+/** Normaliserer feltnavne: små bogstaver, uden mellemrum, med danske aliaser. */
+export function normalizeBody(raw: Record<string, unknown>) {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(raw ?? {})) {
+    const key = k.trim().toLowerCase().replace(/\s+/g, '_');
+    out[ALIASES[key] ?? key] = v;
+  }
+  return out;
+}
+
+export function toMetrics(rawBody: Record<string, unknown>, now = new Date()) {
+  const body = normalizeBody(rawBody);
   const date = typeof body.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.date) ? body.date : localDate(now);
   const metrics: { date: string; type: string; value: number }[] = [];
   for (const [key, f] of Object.entries(HEALTH_FIELDS)) {

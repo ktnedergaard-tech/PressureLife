@@ -24,3 +24,9 @@ test('toMetrics filtrerer ugyldige værdier og bruger dags dato', () => {
   ]);
   expect(localDate(new Date('2026-12-09T23:30:00Z'))).toBe('2026-12-10');
 });
+
+test('aliaser, mellemrum og objekter', () => {
+  const now = new Date('2026-12-09T12:00:00Z');
+  expect(toMetrics({ ' Steps ': { value: 8432 } }, now).metrics).toEqual([{ date: '2026-12-09', type: 'steps', value: 8432 }]);
+  expect(toMetrics({ Skridt: '8.432' }, now).metrics[0].value).toBe(8432);
+});
