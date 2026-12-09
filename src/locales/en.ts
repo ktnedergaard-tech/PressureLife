@@ -17,8 +17,10 @@ export const en: Record<string, string> = {
   'login.tagline': 'Understand and improve your blood pressure with personal, evidence-based AI coaching.',
   'login.f1': 'Personal AI health coach', 'login.f2': 'Built on European clinical guidelines', 'login.f3': 'Encrypted and GDPR compliant',
   'login.google': 'Continue with Google', 'login.local': 'Use on this device only',
-  'login.emailPh': 'Your email', 'login.emailSend': 'Send code', 'login.codeSent': 'We sent a code to', 'login.codeVerify': 'Sign in', 'login.codeBack': 'Use another email',
-  'login.emailHint': 'In the home-screen app, sign-in is only remembered with an email code – use the same email as your Google account to keep your data.',
+  'login.emailPh': 'Email', 'login.pwPh': 'Password (at least 6 characters)', 'login.pwSignIn': 'Sign in', 'login.pwSignUp': 'Create account',
+  'login.confirmSent': 'Check your email and tap the confirmation link. Then come back here and sign in.',
+  'login.emailHint': 'In the home-screen app, sign-in is only remembered with email and password. Used Google before? Sign in with Google in Safari, set a password under Settings → Account, then sign in here.',
+  'settings.setPassword': 'Set password', 'settings.setPasswordHint': 'Lets you sign in with email in the home-screen app', 'settings.passwordSaved': 'Password saved',
   'login.noBackend': 'Google sign-in is enabled once Supabase is configured.',
   'login.legal': 'By continuing you accept our processing of health data as described in the', 'login.privacy': 'privacy policy',
 

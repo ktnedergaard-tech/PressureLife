@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { User, Moon, Globe, Bell, Download, FlaskConical, Trash2, Shield, Sparkles, LogOut, Pencil, Activity, Salad, Pill, Target, Plus, X, Info } from 'lucide-react';
+import { User, Moon, Globe, Bell, Download, FlaskConical, Trash2, Shield, Sparkles, LogOut, KeyRound, Pencil, Activity, Salad, Pill, Target, Plus, X, Info } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useI18n, type LangPref } from '@/lib/i18n';
 import { useTheme, type ThemePref } from '@/lib/theme';
@@ -14,7 +14,7 @@ import type { ActivityLevel, Profile, Sex } from '@shared/types';
 export default function Settings() {
   const { t, pref: langPref, setPref: setLang, lang } = useI18n();
   const { pref: themePref, setPref: setTheme } = useTheme();
-  const { status, user, signOut } = useAuth();
+  const { status, user, signOut, setPassword } = useAuth();
   const store = useStore();
   const qc = useQueryClient();
   const { profile } = useProfile();
@@ -130,6 +130,12 @@ export default function Settings() {
 
       <SectionTitle>{t('settings.account')}</SectionTitle>
       <List>
+        {status === 'cloud' && <Row icon={<KeyRound size={18} />} title={t('settings.setPassword')} subtitle={t('settings.setPasswordHint')} onClick={async () => {
+          const pw = prompt(t('login.pwPh'));
+          if (!pw) return;
+          if (pw.length < 6) return alert(t('login.pwPh'));
+          try { await setPassword(pw); alert(t('settings.passwordSaved')); } catch (e) { alert((e as Error).message); }
+        }} />}
         <Row icon={<LogOut size={18} />} title={status === 'local' ? t('settings.leaveLocal') : t('settings.signOut')} onClick={signOut} />
         <Row icon={busy === 'delete' ? <Spinner /> : <Trash2 size={18} />} danger title={status === 'cloud' ? t('settings.deleteAccount') : t('settings.deleteLocal')} subtitle={t('settings.deleteHint')} onClick={deleteAll} />
       </List>
