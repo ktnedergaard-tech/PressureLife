@@ -2,7 +2,7 @@
 // Genveje sender ofte tal som tekst med dansk formatering ("7.523", "7,5") og evt. enheder.
 
 export const HEALTH_FIELDS = {
-  steps: { type: 'steps', int: true, min: 0, max: 150000 },
+  steps: { type: 'steps', int: true, min: 1, max: 150000 }, // 0 = ingen adgang (låst iPhone) → gem ikke,
   sleep_hours: { type: 'sleep_hours', int: false, min: 0, max: 24 },
   weight_kg: { type: 'weight_kg', int: false, min: 20, max: 400 },
   resting_hr: { type: 'resting_hr', int: true, min: 20, max: 250 },

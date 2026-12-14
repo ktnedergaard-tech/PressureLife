@@ -37,3 +37,7 @@ test('søvn i timer, minutter eller sekunder', () => {
   expect(toMetrics({ 'Søvn': 450 }, now).metrics[0].value).toBe(7.5);
   expect(toMetrics({ sleep: 27000 }, now).metrics[0].value).toBe(7.5);
 });
+
+test('0 skridt gemmes ikke (låst iPhone giver 0)', () => {
+  expect(toMetrics({ steps: 0 }, new Date('2026-12-09T12:00:00Z')).metrics).toEqual([]);
+});
