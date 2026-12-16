@@ -4,6 +4,7 @@ import { Moon, Footprints, Dumbbell, Wine, Brain, Droplets, Scale, Heart, Activi
 import { useI18n } from '@/lib/i18n';
 import { useMetrics, useMutate } from '@/data/hooks';
 import { Button, PageHeader, Segmented, NumberInput, Spinner } from '@/components/ui';
+import PulseMeasure from '@/components/PulseMeasure';
 import { dateKey } from '@shared/dates';
 import type { MetricType } from '@shared/types';
 
@@ -24,6 +25,7 @@ export default function CheckIn() {
   const m = useMutate('health_metrics');
   const [date, setDate] = useState(dateKey(new Date()));
   const [vals, setVals] = useState<Partial<Record<MetricType, number | null>>>({});
+  const [pulseOpen, setPulseOpen] = useState(false);
 
   useEffect(() => {
     const v: Partial<Record<MetricType, number | null>> = {};
@@ -46,7 +48,9 @@ export default function CheckIn() {
         {FIELDS.map((f) => (
           <div key={f.type} className="flex items-center gap-3">
             <div className="h-9 w-9 shrink-0 rounded-xl grid place-items-center" style={{ background: f.color + '1F', color: f.color }}><f.icon size={18} /></div>
-            <div className="flex-1 text-[14px] font-medium">{t(`metric.${f.type}`)}</div>
+            <div className="flex-1 text-[14px] font-medium">{t(`metric.${f.type}`)}
+              {f.type === 'resting_hr' && <button className="ml-2 chip !py-0.5 text-[12px]" onClick={() => setPulseOpen(true)}><Heart size={12} />{t('pulse.measure')}</button>}
+            </div>
             <div className="w-36"><NumberInput value={vals[f.type]} onChange={(v) => set(f.type, v)} step={f.step} suffix={f.unit ? (f.unit.startsWith('unit.') ? t(f.unit) : f.unit) : undefined} /></div>
           </div>
         ))}
@@ -59,6 +63,7 @@ export default function CheckIn() {
         <p className="text-[12px] text-muted mt-2">{t('checkin.saltHint')}</p>
       </div>
       <p className="text-[12px] text-muted mt-3 px-1">{t('checkin.integrationsHint')}</p>
+      <PulseMeasure open={pulseOpen} onClose={() => setPulseOpen(false)} onResult={(bpm) => set('resting_hr', bpm)} />
       <Button className="w-full h-14 mt-4" onClick={save} disabled={m.upsert.isPending}>{m.upsert.isPending ? <Spinner /> : t('common.save')}</Button>
     </div>
   );
