@@ -347,4 +347,11 @@ export const da: Record<string, string> = {
   'sheet.startDate': 'Startdato for blodtryksmålingerne', 'sheet.footer': 'Udfyldt automatisk af PressureLife AI ud fra brugerens hjemmemålinger. Følg altid din læges anvisninger.',
   'report.exportSheet': 'Kun 3-dages måleskema (PDF)', 'profile.doctorName': 'Egen læge',
   'report.pdfHint': 'Side 1 er måleskemaet med de seneste 3 dages målinger (morgen og aften, 3 målinger + gennemsnit). Derefter følger ugens nøgletal og anbefalinger. Cpr.nr. gemmes ikke i appen og kan skrives på i hånden.',
+  'pulse.title': 'Mål puls', 'pulse.cta': 'Mål puls med kameraet', 'pulse.ctaSub': 'Fingeren på kameraet i ca. 25 sek.',
+  'pulse.howto': 'Læg fingerspidsen let over bagkameraet, så det dækkes helt. Sid stille i godt lys.', 'pulse.start': 'Start måling',
+  'pulse.starting': 'Starter kamera…', 'pulse.nofinger': 'Dæk kameraet helt med fingeren', 'pulse.measuring': 'Måler… hold fingeren stille',
+  'pulse.done': 'Måling færdig', 'pulse.failed': 'Utydeligt signal. Prøv igen i bedre lys, med fingeren helt stille og uden at trykke hårdt.',
+  'pulse.denied': 'Kameraet kunne ikke startes. Giv appen adgang til kameraet og prøv igen.', 'pulse.again': 'Mål igen',
+  'pulse.disclaimer': 'Vejledende puls, ikke medicinsk udstyr. Kameraet kan ikke måle blodtryk – brug altid din blodtryksmåler til det.',
+  'pulse.saved': 'Hvilepuls gemt', 'pulse.measure': 'Mål',
 };

@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Camera, ImageUp, Plus, Trash2, Info, ScanLine, CheckCircle2, BookOpen } from 'lucide-react';
+import { Camera, ImageUp, Plus, Trash2, Info, ScanLine, CheckCircle2, BookOpen, HeartPulse, ChevronRight } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { useAuth } from '@/auth/AuthProvider';
 import { useMutate, useReadings } from '@/data/hooks';
+import PulseMeasure from '@/components/PulseMeasure';
+import { dateKey } from '@shared/dates';
 import { Button, Card, Chips, PageHeader, Segmented, Spinner, Sheet, cx } from '@/components/ui';
 import { BPBadge, SafetyAlert } from '@/components/bp';
 import { fileToDataUrl } from '@/lib/image';
@@ -23,6 +25,9 @@ export default function Measure() {
   const nav = useNavigate();
   const { status } = useAuth();
   const m = useMutate('bp_readings');
+  const hm = useMutate('health_metrics');
+  const [pulseOpen, setPulseOpen] = useState(false);
+  const [pulseSaved, setPulseSaved] = useState<number | null>(null);
   const { data: readings = [] } = useReadings();
   const [mode, setMode] = useState<'camera' | 'upload' | 'manual'>('camera');
   const [draft, setDraft] = useState<Draft>(blank());
@@ -191,6 +196,19 @@ export default function Measure() {
       <Button className="w-full h-14 mt-5" disabled={!all.length || m.insert.isPending} onClick={save}>
         {m.insert.isPending ? <Spinner /> : all.length > 1 ? t('measure.saveN', { n: all.length }) : t('measure.save')}
       </Button>
+
+      <button className="card mt-4 w-full p-4 flex items-center gap-3 text-left" onClick={() => setPulseOpen(true)}>
+        <div className="h-10 w-10 shrink-0 rounded-xl grid place-items-center bg-[#FF375F]/10 text-[#FF375F]"><HeartPulse size={20} /></div>
+        <div className="flex-1">
+          <div className="text-[15px] font-semibold">{t('pulse.cta')}</div>
+          <div className="text-[12px] text-muted">{pulseSaved ? `${t('pulse.saved')}: ${pulseSaved} bpm` : t('pulse.ctaSub')}</div>
+        </div>
+        <ChevronRight size={18} className="text-muted" />
+      </button>
+      <PulseMeasure open={pulseOpen} onClose={() => setPulseOpen(false)} onResult={async (bpm) => {
+        await hm.upsert.mutateAsync({ rows: [{ date: dateKey(new Date()), type: 'resting_hr', value: bpm, source: 'camera', is_demo: false }], onConflict: 'user_id,date,type,source' });
+        setPulseSaved(bpm);
+      }} />
 
       <Sheet open={!!saved} onClose={() => nav('/')} title={t('measure.saved')}>
         {saved && (

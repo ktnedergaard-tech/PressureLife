@@ -323,4 +323,11 @@ export const en: Record<string, string> = {
   'sheet.startDate': 'Start date of measurements', 'sheet.footer': "Filled in automatically by PressureLife AI from the user's home readings. Always follow your doctor's instructions.",
   'report.exportSheet': '3-day record only (PDF)', 'profile.doctorName': 'Own doctor',
   'report.pdfHint': 'Page 1 is the record with the last 3 days of readings (morning and evening, 3 readings + average), followed by the weekly key figures and recommendations. ID numbers are not stored in the app and can be written by hand.',
+  'pulse.title': 'Measure pulse', 'pulse.cta': 'Measure pulse with the camera', 'pulse.ctaSub': 'Finger on the camera for about 25 sec.',
+  'pulse.howto': 'Rest your fingertip lightly over the back camera so it is fully covered. Sit still in good light.', 'pulse.start': 'Start measuring',
+  'pulse.starting': 'Starting camera…', 'pulse.nofinger': 'Cover the camera fully with your finger', 'pulse.measuring': 'Measuring… keep your finger still',
+  'pulse.done': 'Measurement complete', 'pulse.failed': 'Unclear signal. Try again in better light, keeping your finger still without pressing hard.',
+  'pulse.denied': 'The camera could not start. Allow camera access and try again.', 'pulse.again': 'Measure again',
+  'pulse.disclaimer': 'Indicative pulse, not a medical device. The camera cannot measure blood pressure – always use your blood pressure monitor for that.',
+  'pulse.saved': 'Resting HR saved', 'pulse.measure': 'Measure',
 };
